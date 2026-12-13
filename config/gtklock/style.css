@@ -1,0 +1,139 @@
+* {
+  font-family: "JetBrainsMono Nerd Font", "FiraCode Nerd Font", monospace;
+  color: #7fdf7f;
+  border-radius: 0px;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#window-box {
+  background-color: #0a0f0a;
+  border: 1px solid #2d5f2d;
+  padding: 28px 36px;
+}
+
+#clock-label {
+  font-size: 36px;
+  font-weight: bold;
+  color: #7fdf7f;
+}
+
+#date-label {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 13px;
+  color: #7fdf7f;
+  background-color: transparent;
+  border: none;
+  padding: 6px 0px;
+  margin-top: 8px;
+  margin-bottom: 14px;
+}
+
+#user-image {
+  opacity: 0;
+  min-width: 0px;
+  min-height: 0px;
+  margin: 0px;
+  padding: 0px;
+}
+
+#user-name {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 13px;
+  font-weight: bold;
+  color: #7fdf7f;
+  background-color: #0d140d;
+  border: 1px solid #2d5f2d;
+  padding: 8px 14px;
+  min-width: 381px;
+  margin-bottom: 8px;
+}
+
+
+
+#input-label,
+#window-box button {
+  font-size: 0px;
+  opacity: 0;
+  min-width: 0px;
+  min-height: 0px;
+  margin: 0px;
+  padding: 0px;
+  border: none;
+}
+
+entry,
+entry:focus,
+entry:backdrop {
+  background-color: #0d140d;
+  background-image: none;
+  color: #a5f0a5;
+  border: 1px solid #2d5f2d;
+  padding: 8px 14px;
+  min-width: 381px;
+  margin-left: -2px;
+  margin-top: 4px;
+}
+
+entry:focus {
+  border-color: #7fdf7f;
+}
+
+button,
+button:backdrop {
+  background-color: #0a0f0a;
+  background-image: none;
+  color: #7fdf7f;
+  border: 1px solid #2d5f2d;
+  padding: 4px 12px;
+}
+
+button:hover {
+  background-color: #1f4d1f;
+  border-color: #7fdf7f;
+}
+
+#error-label {
+  color: #ff4d4d;
+}
+
+#powerbar-box button {
+  background-color: #0a0f0a;
+  background-image: none;
+  border: 1px solid #2d5f2d;
+  margin: 4px;
+}
+
+#playerctl-box image {
+  opacity: 1;
+  min-width: 32px;
+  min-height: 32px;
+  margin-right: 12px;
+}
+
+
+#playerctl-box button {
+  background-color: #0a0f0a;
+  border: 1px solid #2d5f2d;
+  color: #7fdf7f;
+  padding: 4px 10px;
+  margin: 0px 3px;
+}
+
+#playerctl-box,
+box#playerctl-box {
+  background-color: #0d140d;
+  border: 1px solid #2d5f2d;
+  padding: 12px 18px;
+  margin-top: 16px;
+}
+
+#playerctl-box label {
+  font-size: 13px;
+  color: #7fdf7f;
+}
+
+#playerctl-box button:hover {
+  background-color: #1f4d1f;
+  border-color: #7fdf7f;
+}

@@ -1,0 +1,113 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "spacing": 4,
+  "modules-left": ["niri/workspaces", "niri/window"],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "tray",
+    "network",
+    "cpu",
+    "custom/gpu",
+    "memory",
+    "pulseaudio",
+    "custom/language",
+    "custom/notif",
+    "custom/power"
+  ],
+
+  "niri/workspaces": {
+    "format": "{value}",
+    "display-condition": "keep-named"
+  },
+  "niri/window": {
+    "format": "{}",
+    "max-length": 70,
+    "separate-outputs": true
+  },
+  "clock": {
+    "locale": "C.UTF-8",
+    "interval": 1,
+    "format": "{:%d.%m %a // %H:%M}",
+    "format-alt": "{:%Y-%m-%d // %H:%M:%S}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "on-click-middle": "kitty --class tui-cal -e calinator",
+    "calendar": {
+      "mode": "year",
+      "mode-mon-col": 3,
+      "weeks-pos": "left",
+      "iso-8601": true,
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#a5f0a5'><b>{}</b></span>",
+        "days": "<span color='#7fdf7f'>{}</span>",
+        "weeks": "<span color='#5fbf5f'>W{}</span>",
+        "weekdays": "<span color='#5fbf5f'><b>{}</b></span>",
+        "today": "<span background='#7fdf7f' color='#0a0f0a'><b>{}</b></span>"
+      }
+    },
+    "actions": {
+      "on-click-right": "mode",
+      "on-scroll-up": "shift_up",
+      "on-scroll-down": "shift_down",
+      "on-click-middle": "kitty --class tui-cal -o foreground=#7fdf7f -o background=#0a0f0a -o background_opacity=0.95 -e calinator",
+    }
+  },
+  "tray": {
+    "spacing": 8
+  },
+  "network": {
+    "format-wifi": "WIFI {signalStrength}%",
+    "format-ethernet": "ETH",
+    "format-disconnected": "NET —",
+    "tooltip-format": "{ifname}: {essid} ({ipaddr})\n↑ {bandwidthUpBytes}  ↓ {bandwidthDownBytes}",
+    "on-click": "kitty --class tui-popup -e env NEWT_COLORS='root=green,black;window=green,black;border=black,black;shadow=black,black;title=brightgreen,black;button=green,black;actbutton=black,green;listbox=green,black;actlistbox=black,green;actsellistbox=black,green;textbox=green,black;acttextbox=brightgreen,black;entry=brightgreen,black;label=green,black;checkbox=green,black;actcheckbox=black,green' nmtui-connect"
+  },
+  "cpu": {
+    "format": "CPU {usage}%",
+    "interval": 5,
+    "on-click": "kitty --class tui-dash -e /home/danil/.config/waybar/sysdash.py"
+  },
+  "custom/gpu": {
+    "exec": "nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null || cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null | head -n1",
+    "format": "GPU {}%",
+    "interval": 3,
+    "on-click": "kitty --class tui-dash -e /home/danil/.config/waybar/sysdash.py",
+    "on-scroll-up": "true"
+  },
+  "memory": {
+    "format": "MEM {percentage}%",
+    "interval": 5,
+    "on-click": "kitty --class tui-dash -e /home/danil/.config/waybar/sysdash.py"
+  },
+  "pulseaudio": {
+    "format": "VOL {volume}%",
+    "format-muted": "VOL —",
+    "scroll-step": 5,
+    "on-click": "kitty --class tui-popup -e wiremix -v output",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "custom/language": {
+    "exec": "niri msg -j keyboard-layouts | python3 -c 'import sys, json; d=json.load(sys.stdin); idx=d[\"current_idx\"]; name=d[\"names\"][idx]; print(\"RU\" if \"Russian\" in name else \"EN\")'",
+    "interval": 1,
+    "tooltip-format": "Клик — переключить раскладку",
+    "on-click": "niri msg action switch-layout next",
+    "on-scroll-up": "true"
+  },
+  "custom/notif": {
+    "exec": "count=$(makoctl history 2>/dev/null | grep -c '^Notification '); [ \"$count\" -gt 0 ] && echo \"NTF $count\" || echo \"NTF\"",
+    "interval": 3,
+    "tooltip-format": "ЛКМ — история уведомлений\nПКМ — вернуть последнее\nСКМ — очистить историю",
+    "on-click": "/home/danil/.config/waybar/notifications.sh",
+    "on-click-right": "makoctl restore",
+    "on-click-middle": "pkill -x mako && nohup mako >/dev/null 2>&1 &",
+    "on-scroll-up": "true"
+  },
+  "custom/power": {
+    "format": "PWR",
+    "tooltip-format": "Меню питания",
+    "on-click": "/home/danil/.config/waybar/powermenu.sh",
+    "on-scroll-up": "true"
+  }
+}

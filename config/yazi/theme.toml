@@ -1,0 +1,123 @@
+# ── Менеджер файлов ──
+[mgr]
+cwd = { fg = "#7fdf7f" }
+hovered = { fg = "#0a0f0a", bg = "#7fdf7f", bold = true }
+preview_hovered = { fg = "#0a0f0a", bg = "#a5f0a5" }
+find_keyword = { fg = "#ffc857", bold = true }
+find_position = { fg = "#ffc857", bg = "reset", bold = true }
+marker_selected = { fg = "#7fdf7f", bg = "#7fdf7f" }
+marker_copied = { fg = "#ffc857", bg = "#ffc857" }
+marker_cut = { fg = "#ff4d4d", bg = "#ff4d4d" }
+tab_active = { fg = "#0a0f0a", bg = "#7fdf7f", bold = true }
+tab_inactive = { fg = "#2d5f2d", bg = "#0a0f0a" }
+tab_width = 1
+border_symbol = "│"
+border_style = { fg = "#2d5f2d" }
+
+# ── Вкладки ──
+[tabs]
+active = { fg = "#0a0f0a", bg = "#7fdf7f", bold = true }
+inactive = { fg = "#2d5f2d", bg = "#0a0f0a" }
+
+# ── Индикатор (бывший hover) ──
+[indicator]
+current = { fg = "#a5f0a5", bg = "#1f4d1f" }
+parent = { fg = "#7fdf7f" }
+preview = { fg = "#2d5f2d" }
+
+# ── Статус-бар ──
+[status]
+separator_open = ""
+separator_close = ""
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+mode_normal = { fg = "#0a0f0a", bg = "#7fdf7f", bold = true }
+mode_select = { fg = "#0a0f0a", bg = "#ffc857", bold = true }
+mode_unset = { fg = "#0a0f0a", bg = "#ff4d4d", bold = true }
+progress_label = { fg = "#7fdf7f", bold = true }
+progress_normal = { fg = "#7fdf7f", bg = "#1f4d1f" }
+progress_error = { fg = "#ff4d4d", bg = "#1f4d1f" }
+
+# ── Режимы ──
+[mode]
+normal_main = { fg = "#0a0f0a", bg = "#7fdf7f", bold = true }
+normal_alt = { fg = "#7fdf7f", bg = "#1f4d1f" }
+select_main = { fg = "#0a0f0a", bg = "#ffc857", bold = true }
+select_alt = { fg = "#ffc857", bg = "#1f4d1f" }
+unset_main = { fg = "#0a0f0a", bg = "#ff4d4d", bold = true }
+unset_alt = { fg = "#ff4d4d", bg = "#1f4d1f" }
+
+# ── Поле ввода ──
+[input]
+border = { fg = "#2d5f2d" }
+title = { fg = "#7fdf7f" }
+value = { fg = "#7fdf7f" }
+selected = { fg = "#0a0f0a", bg = "#7fdf7f" }
+
+# ── Выбор (select) ──
+[select]
+border = { fg = "#2d5f2d" }
+active = { fg = "#7fdf7f", bold = true }
+inactive = { fg = "#2d5f2d" }
+
+# ── Подсказки (which-key) ──
+[which]
+cols = 3
+mask = { bg = "#0a0f0a" }
+cand = { fg = "#7fdf7f" }
+rest = { fg = "#2d5f2d" }
+desc = { fg = "#a5f0a5" }
+separator = "  "
+separator_style = { fg = "#2d5f2d" }
+
+# ── Уведомления ──
+[notify]
+title_info = { fg = "#7fdf7f" }
+title_warn = { fg = "#ffc857" }
+title_error = { fg = "#ff4d4d" }
+icon_info = ""
+icon_warn = ""
+icon_error = ""
+
+# ── Задачи ──
+[task]
+border = { fg = "#2d5f2d" }
+title = { fg = "#7fdf7f" }
+hovered = { fg = "#a5f0a5", underline = true }
+
+# ── Справка ──
+[help]
+on = { fg = "#7fdf7f" }
+run = { fg = "#a5f0a5" }
+desc = { fg = "#2d5f2d" }
+hovered = { fg = "#0a0f0a", bg = "#7fdf7f", bold = true }
+footer = { fg = "#2d5f2d", bg = "#0a0f0a" }
+
+[filetype]
+rules = [
+  # ── Опасное и исполняемое (красный) ──
+  { url = "*.{key,pem,pub,out}", fg = "#ff4d4d" },
+  { url = "*", is = "exec", fg = "#ff4d4d" },
+
+  # ── Данные и логи (янтарь) ──
+  { url = "*.{log,csv,db,sqlite}", fg = "#ffc857" },
+
+  # ── Код, конфиги и разметка (светлый фосфор) ──
+  { url = "*.{py,js,ts,rs,c,cpp,h,toml,ini,yml,yaml,json,md}", fg = "#a5f0a5" },
+
+  # ── Медиа (бирюза) ──
+  { mime = "{image,video,audio}/*", fg = "#4de8b8" },
+
+  # ── Архивы (тусклый зелёный) ──
+  { mime = "application/{zip,x-7z-compressed,gzip,x-tar,x-xz,zstd,x-bzip*}", fg = "#2d5f2d" },
+
+  # ── Скрипты оболочек и общие текстовые файлы (фосфор) ──
+  { url = "*.{sh,fish,zsh}", fg = "#7fdf7f" },
+  { mime = "text/*", fg = "#7fdf7f" },
+
+  # ── Папки и остальные файлы ──
+  { url = "*/", fg = "#7fdf7f", bold = true },
+  { url = "*", fg = "#5fbf5f" },
+]
+
+

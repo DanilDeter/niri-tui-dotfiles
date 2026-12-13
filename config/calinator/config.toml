@@ -1,0 +1,82 @@
+# Calinator settings. Calinator writes this file when you change a setting in
+# the app (S), and reads it at start. Keep it in your dotfiles if you like.
+#
+# Keys: list only the actions you change, under [keys], e.g.
+#   [keys]
+#   right = ["l", "right", "f9"]
+# Actions and their default keys:
+#   left             ["h", "left"]  Previous day
+#   right            ["l", "right"]  Next day
+#   down             ["j", "down"]  Later / down
+#   up               ["k", "up"]  Earlier / up
+#   next_event       ["}", "ctrl+n"]  Next event
+#   prev_event       ["{", "ctrl+p"]  Previous event
+#   prev_period      ["["]  Previous week / month
+#   next_period      ["]"]  Next week / month
+#   today            ["t"]  Today
+#   go_to            ["G"]  Go to a date
+#   page_down        ["pagedown", "ctrl+d"]  Scroll down
+#   page_up          ["pageup", "ctrl+u"]  Scroll up
+#   next_pane        ["tab"]  Next pane
+#   prev_pane        ["backtab"]  Previous pane
+#   back             ["esc"]  Back / close
+#   view_day         ["d"]  Day
+#   view_week        ["w"]  Week
+#   view_month       ["m"]  Month
+#   view_agenda      ["g"]  Agenda
+#   toggle_panes     ["b"]  Show / hide side panes
+#   search           ["/"]  Search events
+#   quick_add        ["a"]  Quick add
+#   new_event        ["A"]  New event (full form)
+#   open             ["enter"]  Open event
+#   edit             ["e"]  Edit event
+#   move             ["M"]  Move event (arrows, enter saves)
+#   move_earlier     ["shift+up"]  Move event earlier
+#   move_later       ["shift+down"]  Move event later
+#   move_prev_day    ["shift+left"]  Move event a day back
+#   move_next_day    ["shift+right"]  Move event a day ahead
+#   longer           ["+"]  Make event longer
+#   shorter          ["_"]  Make event shorter
+#   delete           ["x", "delete"]  Delete event
+#   join             ["J"]  Join video call
+#   invites          ["i"]  Invites
+#   sync             ["s"]  Sync now
+#   accounts         ["@"]  Accounts
+#   conflicts        ["!"]  Sync conflicts
+#   toggle_calendar  ["space"]  Show / hide calendar
+#   rsvp_yes         ["y"]  Answer yes
+#   rsvp_no          ["n"]  Answer no
+#   rsvp_maybe       ["m"]  Answer maybe
+#   themes           ["T"]  Themes
+#   settings         ["S"]  Settings
+#   help             ["?"]  Help: all keys
+#   update           ["U"]  Update Calinator
+#   quit             ["q", "ctrl+c"]  Quit
+
+theme = "match-omarchy"
+round_corners = false
+transparent = true
+shadow = false
+start_view = "last"
+week_starts_monday = true
+clock_24h = true
+day_first = true
+rows_per_hour = 2
+day_start_hour = 8
+timezone = ""
+second_timezone = ""
+default_duration = 60
+default_reminder = 10
+show_weekends = true
+show_panes = true
+agenda_days = 14
+notifications = true
+show_in_bar = true
+next_skip_calendars = []
+confirm_quit = false
+update_check = true
+update_asked = true
+
+[hide_repeating]
+
+[keys]

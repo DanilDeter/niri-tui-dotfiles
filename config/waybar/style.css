@@ -1,0 +1,90 @@
+* {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 12px;
+  font-weight: bold;
+  border-radius: 0px;
+  min-height: 0;
+}
+
+window#waybar {
+  background-color: rgba(10, 15, 10, 0.92);
+  border-bottom: 1px solid #2d5f2d;
+  color: #7fdf7f;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: #5fbf5f;
+  background-color: transparent;
+  border: 1px solid transparent;
+}
+
+#workspaces button.active {
+  color: #0a0f0a;
+  background-color: #7fdf7f;
+}
+
+#workspaces button:hover {
+  border-color: #2d5f2d;
+  color: #a5f0a5;
+}
+
+#pulseaudio,
+#network,
+#cpu,
+#custom-gpu,
+#memory,
+#custom-language,
+#clock,
+#tray,
+#custom-notif,
+#custom-power {
+  padding: 2px 8px;
+  color: #7fdf7f;
+  background-color: #0d140d;
+  border: 1px solid #2d5f2d;
+}
+
+
+#pulseaudio:hover,
+#network:hover,
+#cpu:hover,
+#custom-gpu:hover,
+#memory:hover,
+widget > box:hover > #custom-gpu,
+widget > box:hover > #custom-language,
+widget > box:hover > #custom-notif {
+  background-color: #1f4d1f;
+  border-color: #7fdf7f;
+  color: #a5f0a5;
+}
+#pulseaudio.muted,
+#network.disconnected {
+  color: #ff4d4d;
+  border-color: #ff4d4d;
+}
+
+tooltip {
+  background-color: #0a0f0a;
+  border: 1px solid #7fdf7f;
+  color: #7fdf7f;
+}
+
+tooltip label {
+  color: #7fdf7f;
+}
+
+widget > box:hover > #custom-gpu,
+.modules-right > widget > box:hover > #custom-gpu {
+  background-color: #1f4d1f;
+  border-color: #7fdf7f;
+  color: #a5f0a5;
+}
+
+widget > box:hover > #custom-power,
+.modules-right > widget > box:hover > #custom-power,
+#custom-power:hover {
+  background-color: #2a0f0f;
+  border-color: #ff4d4d;
+  color: #ff4d4d;
+}
