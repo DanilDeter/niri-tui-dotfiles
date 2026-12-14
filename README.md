@@ -4,6 +4,16 @@
 
 A minimalist, keyboard-driven TUI rice for **Arch Linux** powered by the **Niri** compositor, featuring a unified theme engine and a custom 3-column ControlCenter.
 
+## Screenshots
+
+| Desktop & Live ASCII Wallpaper | ControlCenter & Waybar Builder |
+| :---: | :---: |
+| ![Desktop](assets/main.png) | ![ControlCenter](assets/control_center.png) |
+
+| Tiling Workflow (Firefox + Yazi + Neovim) | Alternative Theme Preset (Amber CRT) |
+| :---: | :---: |
+| ![Workflow](assets/workflow.png) | ![Themes](assets/themes.png) |
+
 ## Key Features
 
 * **Unified Theme Engine (`theme.toml` + `apply.py`)**: A single color palette dynamically styles Niri, Waybar, Kitty, Yazi, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), the `Ly` display manager, Fish (`Tide`), and `asciieye` live wallpapers.

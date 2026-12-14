@@ -5,6 +5,16 @@
 Минималистичный клавиатурно-ориентированный TUI-райс для **Arch Linux** на базе композитора **Niri** с единым движком тем и собственным трёхколоночным Центром управления.
 
 
+## Скриншоты
+
+| Рабочий стол и живые обои | ControlCenter и Конструктор Waybar |
+| :---: | :---: |
+| ![Desktop](assets/main.png) | ![ControlCenter](assets/control_center.png) |
+
+| Рабочий процесс (Firefox + Yazi + Neovim) | Альтернативная тема (Amber CRT) |
+| :---: | :---: |
+| ![Workflow](assets/workflow.png) | ![Themes](assets/themes.png) |
+
 * **Единый движок тем (`theme.toml` + `apply.py`)**: одна палитра управляет цветами Niri, Waybar, Kitty, Yazi, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), экрана входа `Ly` и живых обоев `asciieye`.
 * **ControlCenter (`Mod+I`)**: трёхколоночный Центр управления с навигацией стрелками (`← / ↓ / ↑ / →`) и клавишами `h / j / k / l`:
   * **Визуал и Темы**: готовые пресеты (*Matrix Phosphor*, *Amber CRT*, *Cyber Cyan*, *Monochrome Paper*), точечная настройка любого HEX-цвета с возможностью **сохранения собственных полноценных тем**, прозрачность, анимации, отступы `gaps`, ширина окон, толщина рамок и интерактивный визуальный **Конструктор Waybar** (`Shift + ←/→` или `Shift + H/L`).
