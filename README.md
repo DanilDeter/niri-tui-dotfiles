@@ -63,5 +63,5 @@ cd ~/dotfiles
 
 ## Credits & Development
 
-* **Concept, Design & Testing:** Danil
+* **Concept, Design & Testing:** DanilDeter
 * **Programming & Script Architecture:** **Gemini 4 Hydrogen**
