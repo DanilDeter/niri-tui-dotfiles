@@ -1,115 +1,59 @@
-// This config is in the KDL format: https://kdl.dev
-// "/-" comments out the following node.
-// Check the wiki for a full description of the configuration:
-// https://niri-wm.github.io/niri/Configuration:-Introduction
+// ============================================================================
 
-// Input device configuration.
-// Find the full list of options on the wiki:
-// https://niri-wm.github.io/niri/Configuration:-Input
+// NIRI CONFIGURATION — TUI RICE EDITION
+
+// ============================================================================
+
+// --- 01. ENVIRONMENT & AUTOSTART ---
+
+environment {
+    KITTY_ENABLE_CSD "no"
+    QT_QPA_PLATFORMTHEME "qt6ct"
+}
+
+spawn-at-startup "waybar"
+
+spawn-at-startup "mako"
+
+// --- 02. INPUT & GESTURES ---
+
 input {
     keyboard {
         xkb {
-            // You can set rules, model, layout, variant and options.
-            // For more information, see xkeyboard-config(7).
-
-            // For example:
-            // layout "us,ru"
-            // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
-
-            // If this section is empty, niri will fetch xkb settings
-            // from org.freedesktop.locale1. You can control these using
-            // localectl set-x11-keymap.
             layout "us,ru"
             options "grp:alt_shift_toggle"
         }
 
-        // Enable numlock on startup, omitting this setting disables it.
         numlock
     }
 
-    // Next sections include libinput settings.
-    // Omitting settings disables them, or leaves them at their default values.
-    // All commented-out settings here are examples, not defaults.
     touchpad {
-        // off
         tap
-        // dwt
-        // dwtp
-        // drag false
-        // drag-lock
         natural-scroll
-        // accel-speed 0.2
-        // accel-profile "flat"
-        // scroll-method "two-finger"
-        // disabled-on-external-mouse
     }
 
     mouse {
-        // off
-        // natural-scroll
-        // accel-speed 0.2
-        // accel-profile "flat"
-        // scroll-method "no-scroll"
     }
 
     trackpoint {
-        // off
-        // natural-scroll
-        // accel-speed 0.2
-        // accel-profile "flat"
-        // scroll-method "on-button-down"
-        // scroll-button 273
-        // scroll-button-lock
-        // middle-emulation
     }
-
-    // Uncomment this to make the mouse warp to the center of newly focused windows.
-    // warp-mouse-to-focus
-
-    // Focus windows and outputs automatically when moving the mouse into them.
-    // Setting max-scroll-amount="0%" makes it work only on windows already fully on screen.
-    // focus-follows-mouse max-scroll-amount="0%"
 }
 
-// You can configure outputs by their name, which you can find
-// by running `niri msg outputs` while inside a niri instance.
-// The built-in laptop monitor is usually called "eDP-1".
-// Find more information on the wiki:
-// https://niri-wm.github.io/niri/Configuration:-Outputs
-// Remember to uncomment the node by removing "/-"!
-/-output "eDP-1" {
-    // Uncomment this line to disable this output.
-    // off
-    // Resolution and, optionally, refresh rate of the output.
-    // The format is "<width>x<height>" or "<width>x<height>@<refresh rate>".
-    // If the refresh rate is omitted, niri will pick the highest refresh rate
-    // for the resolution.
-    // If the mode is omitted altogether or is invalid, niri will pick one automatically.
-    // Run `niri msg outputs` while inside a niri instance to list all outputs and their modes.
-    mode "1920x1080@120.030"
-
-    // You can use integer or fractional scale, for example use 1.5 for 150% scale.
-    scale 2
-
-    // Transform allows to rotate the output counter-clockwise, valid values are:
-    // normal, 90, 180, 270, flipped, flipped-90, flipped-180 and flipped-270.
-    transform "normal"
-
-    // Position of the output in the global coordinate space.
-    // This affects directional monitor actions like "focus-monitor-left", and cursor movement.
-    // The cursor can only move between directly adjacent outputs.
-    // Output scale and rotation has to be taken into account for positioning:
-    // outputs are sized in logical, or scaled, pixels.
-    // For example, a 3840×2160 output with scale 2.0 will have a logical size of 1920×1080,
-    // so to put another output directly adjacent to it on the right, set its x to 1920.
-    // If the position is unset or results in an overlap, the output is instead placed
-    // automatically.
-    position x=1280 y=0
+gestures {
+    hot-corners {
+    }
 }
 
-// Settings that influence how windows are positioned and sized.
-// Find more information on the wiki:
-// https://niri-wm.github.io/niri/Configuration:-Layout
+// --- 03. LAYOUT, VISUALS & ANIMATIONS ---
+
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
 layout {
     gaps 8
     background-color "#0a0f0a"
@@ -137,80 +81,20 @@ layout {
     }
 
     struts {
-        // left 64
-        // right 64
-        // top 64
-        // bottom 64
     }
 }
-// Add lines like this to spawn processes at startup.
-// Note that running niri as a session supports xdg-desktop-autostart,
-// which may be more convenient to use.
-// See the binds section below for more spawn examples.
 
-// This line starts waybar, a commonly used bar for Wayland compositors.
-spawn-at-startup "waybar"
-
-// To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
-// spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
-
-hotkey-overlay {
-    // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
-    // skip-at-startup
-}
-
-// Uncomment this line to ask the clients to omit their client-side decorations if possible.
-// If the client will specifically ask for CSD, the request will be honored.
-// Additionally, clients will be informed that they are tiled, removing some client-side rounded corners.
-// This option will also fix border/focus ring drawing behind some semitransparent windows.
-// After enabling or disabling this, you need to restart the apps for this to take effect.
-// prefer-no-csd
-
-// You can change the path where screenshots are saved.
-// A ~ at the front will be expanded to the home directory.
-// The path is formatted with strftime(3) to give you the screenshot date and time.
-screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
-
-// You can also set this to null to disable saving screenshots to disk.
-// screenshot-path null
-
-// Animation settings.
-// The wiki explains how to configure individual animations:
-// https://niri-wm.github.io/niri/Configuration:-Animations
 animations {
-    // off
-    // off
-    // off
-    // off
-    // off
-    // off
-    // off
-    // off
-    // Uncomment to turn off all animations.
-    // off
-    // Slow down all animations by this factor. Values below 1 speed them up instead.
-    // slowdown 3.0
 }
 
-// Window rules let you adjust behavior for individual windows.
-// Find more information on the wiki:
-// https://niri-wm.github.io/niri/Configuration:-Window-Rules
+// --- 04. WINDOW RULES ---
 
-// Work around WezTerm's initial configure bug
-// by setting an empty default-column-width.
 window-rule {
-    // This regular expression is intentionally made as specific as possible,
-    // since this is the default config, and we want no false positives.
-    // You can get away with just app-id="wezterm" if you want.
     match app-id=r#"^org\.wezfurlong\.wezterm$"#
     default-column-width {}
 }
 
-// Open the Firefox picture-in-picture player as floating by default.
 window-rule {
-    // This app-id regular expression will work for both:
-    // - host Firefox (app-id is "firefox")
-    // - Flatpak Firefox (app-id is "org.mozilla.firefox")
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
     open-floating true
 }
@@ -219,26 +103,7 @@ window-rule {
     match app-id="tui-btop"
     open-floating true
     default-column-width { fixed 960; }
-    default-window-height { fixed 620; }
-}
-
-// Example: block out two password managers from screen capture.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
-    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
-    match app-id=r#"^org\.gnome\.World\.Secrets$"#
-
-    block-out-from "screen-capture"
-
-    // Use this instead if you want them visible on third-party screenshot tools.
-    // block-out-from "screencast"
-}
-
-// Example: enable rounded corners for all windows.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
-    geometry-corner-radius 12
-    clip-to-geometry true
+    default-window-height { fixed 640; }
 }
 
 window-rule {
@@ -262,12 +127,11 @@ window-rule {
     default-window-height { fixed 350; }
 }
 
-// В разделе window-rule:
 window-rule {
     match app-id="tui-settings"
     open-floating true
-    default-column-width { fixed 880; }
-    default-window-height { fixed 620; }
+    default-column-width { fixed 1060; }
+    default-window-height { fixed 640; }
 }
 
 window-rule {
@@ -281,20 +145,21 @@ window-rule {
     match app-id="tui-filechooser"
     open-floating true
     default-column-width { fixed 960; }
-    default-window-height { fixed 620; }
+    default-window-height { fixed 640; }
 }
+
+// --- 05. KEYBINDINGS ---
 
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // приложения
     Mod+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
     Mod+W hotkey-overlay-title="Browser: firefox" { spawn "firefox"; }
 	Mod+E hotkey-overlay-title="Files: yazi" { spawn "kitty" "sh" "-c" "yazi; exit"; }
 	Mod+D hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel" "--show" "drun"; }
-    Mod+Alt+L hotkey-overlay-title="Lock" { spawn "/home/danil/.config/gtklock/lock.sh"; }
-	Mod+I hotkey-overlay-title="Settings" { spawn "kitty" "--class" "tui-settings" "-e" "/home/danil/dotfiles/control_center.py"; }    // звук и медиа
-    Mod+Slash hotkey-overlay-title="Keybinds & Settings" { spawn "kitty" "--class" "tui-settings" "-e" "/home/danil/dotfiles/control_center.py" "--cat" "keybinds"; }
+    Mod+Alt+L hotkey-overlay-title="Lock" { spawn "sh" "-c" "$HOME/.config/gtklock/lock.sh"; }
+	Mod+I hotkey-overlay-title="Settings" { spawn "kitty" "--class" "tui-settings" "-e" "sh" "-c" "$HOME/dotfiles/control_center.py"; }    // звук и медиа
+    Mod+Slash hotkey-overlay-title="Keybinds & Settings" { spawn "kitty" "--class" "tui-settings" "-e" "sh" "-c" "$HOME/dotfiles/control_center.py --cat keybinds"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
     XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
@@ -309,7 +174,6 @@ binds {
     Mod+O repeat=false { toggle-overview; }
     Mod+Q repeat=false { close-window; }
 
-    // ── фокус: лента окон, на краю — соседний монитор ──
     Mod+Left  { focus-column-or-monitor-left; }
     Mod+Right { focus-column-or-monitor-right; }
     Mod+Up    { focus-window-up; }
@@ -320,7 +184,6 @@ binds {
     Mod+J     { focus-window-down; }
 	Mod+0 { focus-workspace "eye"; }
 	
-    // ── Shift: тащить за собой ──
     Mod+Shift+Left  { move-column-left-or-to-monitor-left; }
     Mod+Shift+Right { move-column-right-or-to-monitor-right; }
     Mod+Shift+Up    { move-window-up; }
@@ -330,7 +193,6 @@ binds {
     Mod+Shift+K     { move-window-up; }
     Mod+Shift+J     { move-window-down; }
 
-    // ── Ctrl: рабочие столы ──
     Mod+Ctrl+Left   { focus-workspace-up; }
     Mod+Ctrl+Right { focus-workspace-down; }
     Mod+Ctrl+H    { focus-workspace-up; }
@@ -340,7 +202,6 @@ binds {
     Mod+Ctrl+Shift+H    { move-column-to-workspace-up; }
     Mod+Ctrl+Shift+L    { move-column-to-workspace-down; }
 
-    // ── прямой прыжок на монитор ──
     Mod+Alt+Left  { focus-monitor-left; }
     Mod+Alt+Right { focus-monitor-right; }
     Mod+Ctrl+Alt+Left  { move-column-to-monitor-left; }
@@ -351,7 +212,6 @@ binds {
     Mod+Ctrl+Home { move-column-to-first; }
     Mod+Ctrl+End  { move-column-to-last; }
 
-    // рабочие столы: альтернативные клавиши
     Mod+Page_Down { focus-workspace-down; }
     Mod+Page_Up   { focus-workspace-up; }
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
@@ -363,7 +223,6 @@ binds {
     Mod+Shift+U { move-workspace-down; }
     Mod+Shift+I { move-workspace-up; }
 
-    // колесо
     Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
     Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
     Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
@@ -396,7 +255,6 @@ binds {
     Mod+Ctrl+8 { move-column-to-workspace 8; }
     Mod+Ctrl+9 { move-column-to-workspace 9; }
 
-    // колонки: собрать/разобрать, ширина, высота
     Mod+BracketLeft  { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
     Mod+Comma  { consume-window-into-column; }
@@ -418,7 +276,6 @@ binds {
     Mod+V       { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
-    // вкладки в колонке переехали с Mod+W (там теперь firefox)
     Mod+Shift+T { toggle-column-tabbed-display; }
 
     Print { screenshot; }
@@ -431,31 +288,6 @@ binds {
     Mod+Shift+P { power-off-monitors; }
 }
 
-output "HDMI-A-3" {
-    mode "1920x1080@75.003"
-    scale 1
-    position x=1920 y=0
-}
-
-environment {
-    KITTY_ENABLE_CSD "no"
-    QT_QPA_PLATFORMTHEME "qt6ct"
-}
-
-prefer-no-csd
-
-spawn-at-startup "mako"
-
-gestures {
-    hot-corners {
-        // off
-    }
-}
-
-
-output "DP-2" {
-    mode "1920x1080@60.000"
-    position x=0 y=0
-}
+// --- 06. DYNAMIC OVERRIDES (Managed by YaziControlCenter) ---
 
 include "rice-overrides.kdl"

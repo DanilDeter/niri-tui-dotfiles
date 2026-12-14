@@ -1,22 +1,67 @@
-# Matrix TUI Dotfiles (Arch Linux + Niri)
+**English** | [Русский](README.ru.md)
 
-Минималистичный фосфорно-зелёный TUI-райс для Wayland-композитора **Niri** с централизованным управлением палитрой.
+# Niri TUI Rice (Arch Linux)
 
-## Компоненты
-- **WM:** Niri (Wayland)
-- **Панель:** Waybar + интерактивные TUI-окна (`wiremix`, `nmtui`, `btm`, `nvtop`, `calinator`) + кастомный дашборд `sysdash.py`
-- **Блокировка экрана:** `gtklock` с живой телеметрией и `fastfetch`-карточкой
-- **Лаунчер и меню:** `fuzzel` (меню питания `PWR` с защитой от случайного нажатия и история уведомлений `NTF`)
-- **Уведомления:** `mako`
-- **Файловый менеджер и терминал:** `yazi`, `kitty`, `fish`
+A minimalist, keyboard-driven TUI rice for **Arch Linux** powered by the **Niri** compositor, featuring a unified theme engine and a custom 3-column ControlCenter.
 
-## Быстрая установка
+## Key Features
+
+* **Unified Theme Engine (`theme.toml` + `apply.py`)**: A single color palette dynamically styles Niri, Waybar, Kitty, Yazi, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), the `Ly` display manager, Fish (`Tide`), and `asciieye` live wallpapers.
+* **ControlCenter (`Mod+I`)**: A 3-column Miller-style configuration hub navigated with arrow keys (`← / ↓ / ↑ / →`) or `h / j / k / l`:
+  * **Visuals & Themes**: Built-in presets (*Matrix Phosphor*, *Amber CRT*, *Cyber Cyan*, *Monochrome Paper*), per-token HEX color customization with the ability to **save and manage custom themes**, window opacity, animations, layout `gaps`, default column width, focus-ring thickness, and a live interactive **Waybar Module Builder** (`Shift + ←/→` or `Shift + H/L`).
+  * **Displays**: Monitor overview and configuration for resolution, refresh rate, scale, and layout coordinates.
+  * **Devices**: Mouse acceleration speed, natural scrolling, XKB layout switching, `wiremix` audio mixer, `nmtui` networking, and modular `bluetui` Bluetooth.
+  * **System**: Wallpaper mode and central logo switcher (`asciieye` / custom images via `swww` / solid background), auto-lock idle timer, power profiles, weather location, `sysdash` resource monitor, and one-click Git backup.
+  * **Window Rules & Keybinds Editors (`Mod+/`)**: Inspect, create, and edit Niri window rules and keybindings directly from the TUI.
+* **Zero Bloatware Modularity**: Optional tools (`bluetui`, `swww`, `power-profiles-daemon`, `asciieye`) can be installed or removed on demand in one click.
+
+## Quick Installation
+
 ```bash
-git clone https://github.com ~/dotfiles
+git clone https://github.com/DanilDeter/niri-tui-dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./install.sh
-python3 apply.py
 ```
 
-## Смена цветовой схемы
-Отредактируйте `theme.toml` (или введите `rice-edit` в Fish) и примените изменения командой `rice-apply`.
+## Keybindings
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Mod + Return` | Open **Kitty** terminal |
+| `Mod + D` | Launch **Fuzzel** app launcher |
+| `Mod + E` | Open **Yazi** file manager |
+| `Mod + W` | Open **Firefox** browser |
+| `Mod + I` | Open **ControlCenter** |
+| `Mod + /` | Keybinds cheatsheet & editor |
+| `Mod + Q` | Close focused window |
+| `Mod + ← / →` or `Mod + H / L` | Focus left / right column |
+| `Mod + Shift + ← / →` or `Mod + Shift + H / L` | Move column left / right |
+| `Mod + Ctrl + ← / →` or `Mod + Ctrl + H / L` | Switch workspaces |
+| `Mod + Ctrl + Shift + ← / →` or `Mod + Ctrl + Shift + H / L` | Move window to workspace |
+| `Mod + Alt + L` | Lock screen (**gtklock**) |
+
+## Credits & Used Projects
+
+* [niri](https://github.com/niri-wm/niri.git) — Scrollable-tiling Wayland compositor
+* [Waybar](https://github.com/Alexays/Waybar.git) — Highly customizable Wayland bar
+* [Yazi](https://github.com/sxyazi/yazi.git) — Blazing fast terminal file manager (inspiration for ControlCenter's 3-column navigation)
+* [Kitty](https://github.com/kovidgoyal/kitty.git) — GPU-accelerated terminal emulator
+* [Textual](https://github.com/Textualize/textual.git) — Python TUI framework powering `ControlCenter`
+* [textfox](https://github.com/adriankarlen/textfox.git) — Minimalist TUI theme for Firefox
+* [Vimium C](https://github.com/gdh1995/vimium-c.git) — Keyboard-driven browser navigation
+* [Fuzzel](https://codeberg.org/dnkl/fuzzel.git) — Fast Wayland application launcher
+* [Mako](https://github.com/emersion/mako.git) — Lightweight notification daemon
+* [gtklock](https://github.com/jovanlanik/gtklock.git) — GTK4 Wayland screen locker
+* [Ly](https://github.com/fairyglade/ly.git) — TUI display manager
+* [wiremix](https://github.com/tsowell/wiremix.git) — TUI audio mixer for PipeWire
+* [calinator](https://github.com/smanookian/calinator.git) — Terminal calendar widget
+* [swww](https://github.com/LGFae/swww.git) — Efficient animated wallpaper daemon for Wayland
+* [bluetui](https://github.com/pythops/bluetui.git) — TUI Bluetooth manager
+* [xdg-desktop-portal-termfilechooser](https://github.com/GermainZ/xdg-desktop-portal-termfilechooser.git) — Native file dialogs via Yazi
+* [asciieye](https://github.com/excepterr/asciieye.git) — Live ASCII shader wallpaper
+* [system24](https://github.com/refact0r/system24.git) — TUI theme for Vesktop / Vencord with palette sync
+
+## Credits & Development
+
+* **Concept, Design & Testing:** Danil
+* **Programming & Script Architecture:** **Gemini 4 Hydrogen**

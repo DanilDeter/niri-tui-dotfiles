@@ -17,4 +17,10 @@ opacity           = "ed"
 calinator_theme   = "match-omarchy"
 animations        = true
 idle_sec          = 300
-wallpaper_enabled = true
+wallpaper_mode    = "asciieye"
+wallpaper_path    = ""
+wallpaper_logo    = "/home/danil/dotfiles/extras/asciieye/logos/arch.png"
+
+[niri.layout]
+gaps = 8
+ring_width = 2

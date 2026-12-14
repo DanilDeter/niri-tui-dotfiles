@@ -1,0 +1,68 @@
+inputs:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  inherit (pkgs.stdenv.hostPlatform) system;
+  package = inputs.self.packages.${system}.default;
+  configDir =
+    "${config.programs.firefox.configPath}/"
+    + (lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "Profiles/");
+
+  cfg = config.textfox;
+in
+{
+
+  imports = [
+    ./options.nix
+    (lib.mkChangedOptionModule [ "textfox" "profile" ] [ "textfox" "profiles" ] (
+      config:
+      let
+        profile = lib.getAttrFromPath [ "textfox" "profile" ] config;
+
+      in
+      [ profile ]
+    ))
+  ];
+
+  options.textfox = {
+    profiles = lib.mkOption {
+      type = with lib.types; listOf str;
+      default = [ ];
+      description = "List of Firefox profiles to apply the textfox configuration to";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    programs.firefox = {
+      enable = true;
+      profiles = lib.mkMerge (
+        map (profile: {
+          "${profile}" = {
+            extraConfig = builtins.readFile "${package}/user.js";
+            containersForce = true;
+            userChrome = lib.mkBefore (builtins.readFile "${package}/chrome/userChrome.css");
+          };
+        }) cfg.profiles
+      );
+    };
+
+    home.file = lib.mkMerge (
+      map (profile: {
+        "${configDir}${profile}/chrome" = {
+          source = pkgs.lib.cleanSourceWith {
+            src = "${package}/chrome";
+            filter = path: type: !(type == "regular" && baseNameOf path == "userChrome.css");
+          };
+          recursive = true;
+        };
+        "${configDir}${profile}/chrome/config.css" = {
+          text = cfg.configCss;
+        };
+      }) cfg.profiles
+    );
+  };
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, json, os, re, shutil, subprocess, tomllib
+import argparse, asyncio, sys, json, os, re, shutil, subprocess, tomllib
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Button, Footer, Header, Input, Label, ListItem, ListView, Static
@@ -8,7 +8,7 @@ HOME = os.path.expanduser("~")
 DOTS = f"{HOME}/dotfiles"
 NIRI_CFG = f"{DOTS}/config/niri/config.kdl"
 OVER_CFG = f"{DOTS}/config/niri/rice-overrides.kdl"
-EYE_SCRIPT = f"{HOME}/.config/quickshell/asciieye_bg.py"
+EYE_SCRIPT = f"{DOTS}/extras/asciieye/asciieye_bg.py"
 LOCK_SCRIPT = f"{HOME}/.config/gtklock/lock.sh"
 
 PRESETS = {
@@ -60,6 +60,7 @@ STATIC_ITEMS = {
         ("lay_gaps", "Отступы окон (gaps)"),
         ("lay_width", "Ширина окна по умолч."),
         ("lay_ring", "Рамка активного окна"),
+        ("wb_modules", "Конструктор Waybar"),
     ],
     "displays": [
         ("disp_info", "Обзор мониторов"),
@@ -84,6 +85,114 @@ STATIC_ITEMS = {
         ("lock_now", "Заблокировать сейчас"),
     ]
 }
+
+WB_SHORT = {
+    "niri/workspaces": "WS", "clock": "TIME", "custom/weather": "WTHR", "tray": "TRAY", "network": "ETH",
+    "cpu": "CPU", "custom/gpu": "GPU", "memory": "MEM", "pulseaudio": "VOL",
+    "custom/language": "LANG", "custom/notif": "NTF", "custom/power": "PWR"
+}
+WB_NAMES = {
+    "niri/workspaces": "Рабочие столы",
+    "clock": "Дата и время",
+    "custom/weather": "Погода (wttr)",
+    "tray": "Системный трей",
+    "network": "Сеть",
+    "cpu": "CPU",
+    "custom/gpu": "GPU",
+    "memory": "RAM",
+    "pulseaudio": "Звук",
+    "custom/language": "Раскладка",
+    "custom/notif": "Уведомления",
+    "custom/power": "Питание"
+}
+
+def get_wb_layout():
+    cfg_p = f"{DOTS}/config/waybar/config.jsonc"
+    txt = open(cfg_p, encoding="utf-8").read()
+    def extract_arr(key):
+        m = re.search(rf'"{key}"\s*:\s*\[(.*?)\]', txt, flags=re.S)
+        return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+    return extract_arr("modules-left"), extract_arr("modules-center"), extract_arr("modules-right")
+
+def save_wb_layout(ml, mc, mr):
+    cfg_p = f"{DOTS}/config/waybar/config.jsonc"
+    txt = open(cfg_p, encoding="utf-8").read()
+    txt = re.sub(r'"modules-left"\s*:\s*\[[^\]]*\]', f'"modules-left": {json.dumps(ml)}', txt)
+    txt = re.sub(r'"modules-center"\s*:\s*\[[^\]]*\]', f'"modules-center": {json.dumps(mc)}', txt)
+    txt = re.sub(r'"modules-right"\s*:\s*\[[^\]]*\]', f'"modules-right": {json.dumps(mr)}', txt)
+    open(cfg_p, "w", encoding="utf-8").write(txt)
+    subprocess.run("killall waybar 2>/dev/null; nohup waybar >/dev/null 2>&1 &", shell=True)
+
+def cycle_wb_module(mod: str):
+    ml, mc, mr = get_wb_layout()
+    state = "left" if mod in ml else "center" if mod in mc else "right" if mod in mr else "off"
+    nxt = {"left": "center", "center": "right", "right": "off", "off": "left"}[state]
+    for lst in (ml, mc, mr):
+        if mod in lst: lst.remove(mod)
+    if nxt == "left": ml.append(mod)
+    elif nxt == "center": mc.append(mod)
+    elif nxt == "right": mr.append(mod)
+    save_wb_layout(ml, mc, mr)
+    return nxt
+
+def drag_wb_module(mod: str, delta: int):
+    ml, mc, mr = get_wb_layout()
+    zones = [ml, mc, mr]
+    for z_idx, lst in enumerate(zones):
+        if mod in lst:
+            idx = lst.index(mod)
+            new_idx = idx + delta
+            if 0 <= new_idx < len(lst):
+                lst.insert(new_idx, lst.pop(idx))
+            elif new_idx < 0 and z_idx > 0:
+                lst.pop(idx)
+                zones[z_idx - 1].append(mod)
+            elif new_idx >= len(lst) and z_idx < 2:
+                lst.pop(idx)
+                zones[z_idx + 1].insert(0, mod)
+            break
+    save_wb_layout(ml, mc, mr)
+
+def toggle_wb_module(mod: str):
+    ml, mc, mr = get_wb_layout()
+    if mod in ml: ml.remove(mod)
+    elif mod in mc: mc.remove(mod)
+    elif mod in mr: mr.remove(mod)
+    else: mr.append(mod)
+    save_wb_layout(ml, mc, mr)
+
+CUSTOM_THEMES_FILE = f"{DOTS}/custom_themes.json"
+
+def get_all_presets():
+    res = dict(PRESETS)
+    if os.path.isfile(CUSTOM_THEMES_FILE):
+        try:
+            res.update(json.load(open(CUSTOM_THEMES_FILE, encoding="utf-8")))
+        except Exception:
+            pass
+    return res
+
+def save_custom_theme(name: str, pal: dict, cal_theme: str):
+    data = {}
+    if os.path.isfile(CUSTOM_THEMES_FILE):
+        try:
+            data = json.load(open(CUSTOM_THEMES_FILE, encoding="utf-8"))
+        except Exception:
+            pass
+    entry = dict(pal)
+    entry["calinator"] = cal_theme
+    data[name] = entry
+    open(CUSTOM_THEMES_FILE, "w", encoding="utf-8").write(json.dumps(data, indent=2, ensure_ascii=False))
+
+def delete_custom_theme(name: str):
+    if os.path.isfile(CUSTOM_THEMES_FILE):
+        try:
+            data = json.load(open(CUSTOM_THEMES_FILE, encoding="utf-8"))
+            if name in data:
+                del data[name]
+                open(CUSTOM_THEMES_FILE, "w", encoding="utf-8").write(json.dumps(data, indent=2, ensure_ascii=False))
+        except Exception:
+            pass
 
 def load_cfg():
     try:
@@ -134,7 +243,7 @@ def parse_kdl_binds():
                 binds.append((f"bind_{idx}_{key}", f"{key} → {act[:24]}", key, act))
     return binds
 
-class YaziControlCenter(App):
+class ControlCenter(App):
     BINDINGS = [
         ("h", "col_left", "Назад (h)"),
         ("escape", "col_left", "Назад (Esc)"),
@@ -153,18 +262,22 @@ class YaziControlCenter(App):
         self.start_cat = start_cat
         self.cur_cat = ""
         self.cur_item = ""
+        self.wb_sel = "cpu"
         self.rules_cache = {}
         self.binds_cache = {}
+        self.CSS = self.build_css()
+
+    def build_css(self) -> str:
         p = self.cfg.get("palette", PRESETS["Matrix Phosphor"])
-        self.CSS = "\n".join([
+        return "\n".join([
             f"Screen {{ background: {p['bg']}; color: {p['fg']}; }}",
             f"Header, Footer {{ background: {p['bg_alt']}; color: {p['fg_bright']}; }}",
             f"Footer > .footer--key {{ background: {p['hover_bg']}; color: {p['fg_bright']}; }}",
             "#cols { height: 1fr; padding: 1; }",
             f".col {{ border: solid {p['border']}; background: {p['bg_alt']}; margin-right: 1; padding: 0 1; }}",
-            "#col_cats { width: 27%; }",
-            "#col_items { width: 33%; }",
-            "#col_edit { width: 40%; margin-right: 0; padding: 1 2; }",
+            "#col_cats { width: 26%; }",
+            "#col_items { width: 32%; }",
+            "#col_edit { width: 1fr; margin-right: 0; padding: 1 2; }",
             f".col:focus-within {{ border: solid {p['fg']}; }}",
             f".col-title {{ color: {p['fg_bright']}; text-style: bold; border-bottom: solid {p['border']}; margin-bottom: 1; }}",
             f"ListView {{ background: {p['bg_alt']}; height: 1fr; }}",
@@ -175,6 +288,7 @@ class YaziControlCenter(App):
             f"Button {{ border: solid {p['border']}; background: {p['bg']}; color: {p['fg']}; margin-bottom: 1; width: 100%; }}",
             f"Button:hover, Button:focus {{ background: {p['hover_bg']}; color: {p['fg_bright']}; border: solid {p['fg']}; }}",
             f".preview-box {{ border: solid {p['border']}; padding: 1; margin: 0 0 1 0; background: {p['bg']}; }}",
+            f".preview-box:focus {{ border: solid {p['fg']}; }}",
         ])
 
     def compose(self) -> ComposeResult:
@@ -240,19 +354,37 @@ class YaziControlCenter(App):
         elif eid.startswith("itm_"):
             await self.render_inspector(eid[4:])
 
-    def action_col_left(self):
+    async def action_col_left(self):
+        if self.cur_item == "wb_modules" and self.focused and self.focused.id not in ("lv_cats", "lv_items"):
+            ml, mc, mr = get_wb_layout()
+            active = ml + mc + mr
+            if self.wb_sel in active and active.index(self.wb_sel) > 0:
+                self.wb_sel = active[active.index(self.wb_sel) - 1]
+                await self.render_inspector("wb_modules")
+                prev = self.query("#wb_preview")
+                if prev: prev.first().focus()
+            return
         if self.focused and self.focused.id not in ("lv_cats", "lv_items"):
             self.query_one("#lv_items", ListView).focus()
         elif self.focused and self.focused.id == "lv_items":
             self.query_one("#lv_cats", ListView).focus()
 
-    def action_col_right(self):
+    async def action_col_right(self):
+        if self.cur_item == "wb_modules" and self.focused and self.focused.id not in ("lv_cats", "lv_items"):
+            ml, mc, mr = get_wb_layout()
+            active = ml + mc + mr
+            if self.wb_sel in active and active.index(self.wb_sel) < len(active) - 1:
+                self.wb_sel = active[active.index(self.wb_sel) + 1]
+                await self.render_inspector("wb_modules")
+                prev = self.query("#wb_preview")
+                if prev: prev.first().focus()
+            return
         if isinstance(self.focused, Input):
             return
         if self.focused and self.focused.id == "lv_cats":
             self.query_one("#lv_items", ListView).focus()
         elif self.focused and self.focused.id == "lv_items":
-            btns = self.query("#inspector_body Button, #inspector_body Input")
+            btns = self.query("#inspector_body #wb_preview, #inspector_body Button, #inspector_body Input")
             if btns:
                 btns.first().focus()
 
@@ -260,15 +392,32 @@ class YaziControlCenter(App):
         if isinstance(self.focused, ListView):
             self.focused.action_cursor_down()
         else:
-            self.screen.focus_next("#inspector_body Button, #inspector_body Input")
+            self.screen.focus_next("#inspector_body #wb_preview, #inspector_body Button, #inspector_body Input")
 
     def action_move_up(self):
         if isinstance(self.focused, ListView):
             self.focused.action_cursor_up()
         else:
-            self.screen.focus_previous("#inspector_body Button, #inspector_body Input")
+            self.screen.focus_previous("#inspector_body #wb_preview, #inspector_body Button, #inspector_body Input")
 
-    def on_key(self, event) -> None:
+    async def on_key(self, event) -> None:
+        if self.cur_item == "wb_modules" and self.focused and self.focused.id not in ("lv_cats", "lv_items"):
+            ml, mc, mr = get_wb_layout()
+            active = ml + mc + mr
+            if event.key in ("shift+left", "H") and self.wb_sel in active:
+                drag_wb_module(self.wb_sel, -1)
+                await self.render_inspector("wb_modules")
+                prev = self.query("#wb_preview")
+                if prev: prev.first().focus()
+                event.stop()
+                return
+            elif event.key in ("shift+right", "L") and self.wb_sel in active:
+                drag_wb_module(self.wb_sel, 1)
+                await self.render_inspector("wb_modules")
+                prev = self.query("#wb_preview")
+                if prev: prev.first().focus()
+                event.stop()
+                return
         if event.key == "escape" and self.focused and self.focused.id not in ("lv_cats", "lv_items"):
             self.query_one("#lv_items", ListView).focus()
             event.stop()
@@ -287,13 +436,20 @@ class YaziControlCenter(App):
         lay = self.cfg.get("niri", {}).get("layout", {})
 
         if item_id == "presets":
-            box.mount(Label("Готовые цветовые схемы:"))
-            for name in PRESETS:
+            all_p = get_all_presets()
+            box.mount(Static("Выберите тему (встроенные и ваши):"))
+            for name in all_p:
                 box.mount(Button(name, id=f"act_preset_{name.replace(' ', '_')}"))
+                if name not in PRESETS:
+                    b_del = Button(f"  └─ Удалить тему «{name}»", id=f"act_deltheme_{name.replace(' ', '_')}")
+                    box.mount(b_del)
+            box.mount(Static("Сохранить текущие цвета как новую тему:"))
+            box.mount(Input(placeholder="Название новой темы (напр. Neon Red)", id="inp_new_theme"))
+            box.mount(Button("Сохранить тему", id="act_savetheme"))
         elif item_id.startswith("c_"):
             key = item_id[2:]
             cur_val = p.get(key, "#7fdf7f")
-            box.mount(Label(f"Цвет '{key}' (#RRGGBB):"))
+            box.mount(Static(f"Цвет '{key}' (#RRGGBB):"))
             box.mount(Static(f"Текущий: [{cur_val}]██████ {cur_val}[/]", classes="preview-box"))
             box.mount(Input(value=cur_val, id="inp_val"))
             box.mount(Button("Применить цвет", id=f"act_color_{key}"))
@@ -302,37 +458,59 @@ class YaziControlCenter(App):
                 cur_pct = round(int(s.get("opacity", "ee"), 16) * 100 / 255)
             except Exception:
                 cur_pct = 93
-            box.mount(Label(f"Прозрачность окон (0–100%, сейчас {cur_pct}%):"))
+            box.mount(Static(f"Прозрачность окон (0–100%, сейчас {cur_pct}%):"))
             for lbl, val in [("100% (Плотный)", "100"), ("93% (Стандарт)", "93"), ("85% (Полупрозрачный)", "85")]:
                 box.mount(Button(lbl, id=f"act_op_{val}"))
             box.mount(Input(value=str(cur_pct), placeholder="Число 0..100", id="inp_val"))
             box.mount(Button("Применить свой %", id="act_op_custom"))
         elif item_id == "animations":
             state = "ВКЛЮЧЕНЫ" if s.get("animations", True) else "ОТКЛЮЧЕНЫ"
-            box.mount(Label(f"Анимации Niri сейчас: {state}"))
+            box.mount(Static(f"Анимации Niri сейчас: {state}"))
             box.mount(Button("Включить анимации", id="act_anim_1"))
             box.mount(Button("Отключить анимации", id="act_anim_0"))
         elif item_id == "lay_gaps":
             cur_g = str(lay.get("gaps", 8))
-            box.mount(Label(f"Отступы между окнами в px (сейчас {cur_g}):"))
+            box.mount(Static(f"Отступы между окнами в px (сейчас {cur_g}):"))
             for val in ["0", "6", "12", "18"]:
                 box.mount(Button(f"{val} px", id=f"act_gaps_{val}"))
             box.mount(Input(value=cur_g, placeholder="Число пикселей", id="inp_val"))
             box.mount(Button("Применить отступ", id="act_gaps_custom"))
         elif item_id == "lay_width":
             cur_w = str(lay.get("col_width", 0.5))
-            box.mount(Label(f"Ширина нового окна (доля 0.1–1.0, сейчас {cur_w}):"))
+            box.mount(Static(f"Ширина нового окна (доля 0.1–1.0, сейчас {cur_w}):"))
             for lbl, val in [("Половина экрана (0.5)", "0.5"), ("Две трети (0.67)", "0.67"), ("Широкое (0.85)", "0.85"), ("На всю ширину (1.0)", "1.0")]:
                 box.mount(Button(lbl, id=f"act_width_{val.replace('.', 'p')}"))
             box.mount(Input(value=cur_w, placeholder="Например: 0.75", id="inp_val"))
             box.mount(Button("Применить ширину", id="act_width_custom"))
         elif item_id == "lay_ring":
             cur_r = str(lay.get("ring_width", 1))
-            box.mount(Label(f"Толщина рамки активного окна (0 = выкл, сейчас {cur_r}px):"))
+            box.mount(Static(f"Толщина рамки активного окна (0 = выкл, сейчас {cur_r}px):"))
             for lbl, val in [("Выключить рамку (0px)", "0"), ("Тонкая TUI (1px)", "1"), ("Средняя (2px)", "2"), ("Толстая (3px)", "3")]:
                 box.mount(Button(lbl, id=f"act_ring_{val}"))
             box.mount(Input(value=cur_r, placeholder="Толщина в px", id="inp_val"))
             box.mount(Button("Применить толщину", id="act_ring_custom"))
+        elif item_id == "wb_modules":
+            ml, mc, mr = get_wb_layout()
+            active = ml + mc + mr
+            if active and self.wb_sel not in active:
+                self.wb_sel = active[0]
+            def fmt_zone(lst):
+                out = []
+                for m in lst:
+                    lbl = WB_SHORT.get(m, m.split("/")[-1].upper())
+                    out.append(f"[reverse bold]({lbl})[/]" if m == self.wb_sel else f"({lbl})")
+                return " ".join(out) if out else "пусто"
+            bar_view = f"СЛЕВА:  {fmt_zone(ml)}\nЦЕНТР:  {fmt_zone(mc)}\nСПРАВА: {fmt_zone(mr)}"
+            box.mount(Static("←/→ (h/l): выбор │ Shift+←/→ (H/L): двигать │ Enter: скрыть │ Esc: назад"))
+            wb_box = Static(bar_view, id="wb_preview", classes="preview-box")
+            wb_box.can_focus = True
+            box.mount(wb_box)
+            box.mount(Button("Скрыть / Вернуть выбранный модуль", id="act_wbtoggle_sel"))
+            hidden = [m for m in WB_NAMES if m not in active]
+            if hidden:
+                box.mount(Static("Скрытые модули (нажмите чтобы вернуть):"))
+                for m in hidden:
+                    box.mount(Button(f"+ {WB_NAMES[m]}", id=f"act_wbshow_{m.replace('/', '__')}"))
         elif item_id == "disp_info":
             lines = []
             for name, info in self.outs.items():
@@ -353,91 +531,109 @@ class YaziControlCenter(App):
             cur_mode = f"{m['width']}x{m['height']}@{m['refresh_rate']/1000:.3f}"
             cur_scale = str(log.get("scale", 1.0))
             cur_pos = f"{log.get('x', 0)} {log.get('y', 0)}"
-            box.mount(Label(f"[ Монитор {out} ]"))
-            box.mount(Label("1. Разрешение и частота:"))
+            box.mount(Static(f"[ Монитор {out} ]"))
+            box.mount(Static("1. Разрешение и частота:"))
             box.mount(Input(value=cur_mode, id="inp_dmode"))
-            box.mount(Label("2. Масштаб (Scale):"))
+            box.mount(Static("2. Масштаб (Scale):"))
             box.mount(Input(value=cur_scale, id="inp_dscale"))
-            box.mount(Label("3. Позиция (X Y через пробел):"))
+            box.mount(Static("3. Позиция (X Y через пробел):"))
             box.mount(Input(value=cur_pos, id="inp_dpos"))
             box.mount(Button(f"Применить для {out}", id=f"act_dispcfg_{out}"))
         elif item_id == "mouse_speed":
-            box.mount(Label("Скорость мыши (-1.0 до +1.0):"))
+            box.mount(Static("Скорость мыши (-1.0 до +1.0):"))
             for lbl, key, val in [("Медленно (-0.5)", "slow", "-0.5"), ("Стандарт (0.0)", "norm", "0.0"), ("Быстро (+0.4)", "fast", "0.4")]:
                 box.mount(Button(lbl, id=f"act_mspeed_{key}_{val.replace('.', 'p').replace('-', 'm')}"))
             box.mount(Input(value="0.0", placeholder="Например: 0.25", id="inp_val"))
             box.mount(Button("Применить своё значение", id="act_mspeed_custom"))
         elif item_id == "nat_scroll":
-            box.mount(Label("Направление прокрутки колёсика:"))
+            box.mount(Static("Направление прокрутки колёсика:"))
             box.mount(Button("Обычная прокрутка", id="act_nscroll_0"))
             box.mount(Button("Естественная (Natural Scroll)", id="act_nscroll_1"))
         elif item_id == "kb_layout":
-            box.mount(Label("XKB-опции смены раскладки:"))
+            box.mount(Static("XKB-опции смены раскладки:"))
             for lbl, val in [("Alt + Shift", "alt_shift_toggle"), ("Win + Space", "win_space_toggle"), ("Caps Lock", "caps_toggle")]:
                 box.mount(Button(lbl, id=f"act_kbl_{val}"))
             box.mount(Input(value="grp:alt_shift_toggle", id="inp_val"))
             box.mount(Button("Применить XKB-строку", id="act_kbl_custom"))
         elif item_id == "tui_audio":
-            box.mount(Label("Управление громкостью:"))
+            box.mount(Static("Управление громкостью:"))
             box.mount(Button("Открыть микшер (wiremix)", id="act_run_audio"))
         elif item_id == "tui_net":
-            box.mount(Label("Управление Wi-Fi и Ethernet:"))
+            box.mount(Static("Управление Wi-Fi и Ethernet:"))
             box.mount(Button("Открыть сеть (nmtui)", id="act_run_net"))
         elif item_id == "tui_bt":
-            if shutil.which("bluetui"):
-                box.mount(Label("Bluetooth-менеджер установлен:"))
+            has_hw = os.path.isdir("/sys/class/bluetooth") and len(os.listdir("/sys/class/bluetooth")) > 0
+            if not has_hw:
+                box.mount(Static("Физический адаптер Bluetooth на ПК не обнаружен."))
+                if shutil.which("bluetui"):
+                    box.mount(Button("[ Удалить лишний bluetui ]", id="act_rm_bluetui"))
+            elif shutil.which("bluetui"):
+                srv = subprocess.run(["systemctl", "is-active", "bluetooth"], capture_output=True, text=True).stdout.strip()
+                box.mount(Static(f"Bluetooth установлен (служба: {srv}):"))
                 box.mount(Button("Открыть Bluetooth (bluetui)", id="act_run_bt"))
+                if srv != "active":
+                    box.mount(Button("Включить службу bluetooth", id="act_srv_bt"))
+                box.mount(Button("[ Удалить bluetui ]", id="act_rm_bluetui"))
             else:
-                box.mount(Label("Модуль bluetui не установлен (без bloatware):"))
-                box.mount(Button("[ Установить bluetui (pacman) ]", id="act_inst_bluetui"))
+                box.mount(Static("Модуль bluetui не установлен:"))
+                box.mount(Button("[ Установить bluetui + bluez ]", id="act_inst_bt"))
         elif item_id == "wallpaper":
             cur_mode = s.get("wallpaper_mode", "asciieye")
-            box.mount(Label(f"Режим обоев (сейчас: {cur_mode}):"))
+            box.mount(Static(f"Режим обоев (сейчас: {cur_mode}):"))
             box.mount(Button("Отключить обои (чистый фон)", id="act_wp_none"))
             if os.path.isfile(EYE_SCRIPT):
                 box.mount(Button("Живые ASCII-обои (asciieye)", id="act_wp_asciieye"))
+                box.mount(Static("Символ в центре asciieye:"))
+                for lbl, fname in [("Arch Linux", "arch.png"), ("Cyber Eye", "eye.png"), ("Pyramid", "pyramid.png")]:
+                    if os.path.isfile(f"{DOTS}/extras/asciieye/logos/{fname}"):
+                        box.mount(Button(f"Символ: {lbl}", id=f"act_eyelogo_{fname[:-4]}"))
+                box.mount(Input(value=s.get("wallpaper_logo", ""), placeholder="Путь к своему .png символу", id="inp_eyelogo"))
+                box.mount(Button("Применить свой символ (.png)", id="act_eyelogo_custom"))
             if shutil.which("swww"):
-                box.mount(Label("Путь к своей картинке / GIF:"))
+                box.mount(Static("Путь к своей картинке / GIF:"))
                 box.mount(Input(value=s.get("wallpaper_path", ""), placeholder="/home/danil/Pictures/wall.png", id="inp_val"))
                 box.mount(Button("Поставить свою картинку", id="act_wp_img"))
+                box.mount(Button("[ Удалить swww ]", id="act_rm_swww"))
             else:
-                box.mount(Label("Для своих картинок/GIF нужен swww:"))
+                box.mount(Static("Для своих картинок/GIF нужен swww:"))
                 box.mount(Button("[ Установить swww (pacman) ]", id="act_inst_swww"))
         elif item_id == "autolock":
             cur_min = s.get("idle_sec", 300) // 60
-            box.mount(Label(f"Автоблокировка в минутах (сейчас {cur_min}):"))
+            box.mount(Static(f"Автоблокировка в минутах (сейчас {cur_min}):"))
             for lbl, sec in [("Отключить (0)", 0), ("5 минут", 300), ("15 минут", 900)]:
                 box.mount(Button(lbl, id=f"act_idle_{sec}"))
             box.mount(Input(value=str(cur_min), id="inp_val"))
             box.mount(Button("Установить свой таймер (мин)", id="act_idle_custom"))
         elif item_id == "power_prof":
             if shutil.which("powerprofilesctl"):
-                box.mount(Label("Профиль энергопотребления:"))
+                cur_p = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True).stdout.strip() or "неизвестно"
+                box.mount(Static(f"Активный профиль: [bold]{cur_p}[/]"))
                 for lbl, mode in [("Производительность (Performance)", "performance"), ("Баланс (Balanced)", "balanced"), ("Энергосбережение (Power-saver)", "power-saver")]:
                     box.mount(Button(lbl, id=f"act_pwr_{mode}"))
+                box.mount(Button("[ Удалить power-profiles-daemon ]", id="act_rm_power-profiles-daemon"))
             else:
-                box.mount(Label("Пакет power-profiles-daemon не установлен:"))
-                box.mount(Button("[ Установить power-profiles-daemon ]", id="act_inst_power-profiles-daemon"))
+                box.mount(Static("Пакет power-profiles-daemon не установлен:"))
+                box.mount(Button("[ Установить power-profiles-daemon ]", id="act_inst_pwr"))
         elif item_id == "city":
-            box.mount(Label("Город для виджета погоды:"))
+            box.mount(Static("Город для виджета погоды:"))
             box.mount(Input(value=s.get("city", "Yekaterinburg"), id="inp_val"))
             box.mount(Button("Сохранить город", id="act_save_city"))
         elif item_id == "tui_dash":
-            box.mount(Label("Системная телеметрия и диски:"))
+            box.mount(Static("Системная телеметрия и диски:"))
             box.mount(Button("Открыть sysdash", id="act_run_dash"))
         elif item_id == "git_backup":
-            box.mount(Label("Сохранить все текущие настройки в Git:"))
+            box.mount(Static("Сохранить все текущие настройки в Git:"))
             box.mount(Button("Сделать Git Commit (Бэкап)", id="act_git_backup"))
         elif item_id == "lock_now":
-            box.mount(Label("Немедленная блокировка сессии:"))
+            box.mount(Static("Немедленная блокировка сессии:"))
             box.mount(Button("Заблокировать экран", id="act_lock"))
         elif item_id == "rule_new" or item_id in self.rules_cache:
             rmatch, rbody = self.rules_cache.get(item_id, ('app-id="firefox"', ""))
-            box.mount(Label("Условие окна (match):"))
+            box.mount(Static("Условие окна (match):"))
             box.mount(Input(value=rmatch, placeholder='app-id="firefox"', id="inp_rmatch"))
-            box.mount(Label("Ширина (доля 0.5 или пиксели 900):"))
+            box.mount(Static("Ширина (доля 0.5 или пиксели 900):"))
             box.mount(Input(value="", placeholder="Оставьте пустым или 0.8 / 900", id="inp_rwidth"))
-            box.mount(Label("Прозрачность окна (0.1–1.0):"))
+            box.mount(Static("Прозрачность окна (0.1–1.0):"))
             box.mount(Input(value="", placeholder="Например: 0.92", id="inp_rop"))
             box.mount(Button("Сохранить как Плавающее (Floating)", id="act_rsave_float"))
             box.mount(Button("Сохранить как Тайлинг (Tiled)", id="act_rsave_tile"))
@@ -446,9 +642,9 @@ class YaziControlCenter(App):
                 box.mount(Button("Удалить это правило", id=f"act_rdel_{item_id}"))
         elif item_id == "bind_new" or item_id in self.binds_cache:
             bkey, bact = self.binds_cache.get(item_id, ("Mod+T", 'spawn "kitty"'))
-            box.mount(Label("Комбинация клавиш (например Mod+T):"))
+            box.mount(Static("Комбинация клавиш (например Mod+T):"))
             box.mount(Input(value=bkey, id="inp_bkey"))
-            box.mount(Label('Действие Niri (например spawn "kitty"):'))
+            box.mount(Static('Действие Niri (например spawn "kitty"):'))
             box.mount(Input(value=bact, id="inp_bact"))
             box.mount(Button("Сохранить комбинацию", id="act_bsave"))
             if item_id in self.binds_cache:
@@ -479,6 +675,7 @@ class YaziControlCenter(App):
             f'idle_sec          = {s.get("idle_sec", 300)}',
             f'wallpaper_mode    = "{s.get("wallpaper_mode", "asciieye")}"',
             f'wallpaper_path    = "{s.get("wallpaper_path", "")}"',
+            f'wallpaper_logo    = "{s.get("wallpaper_logo", "")}"',
         ]
         if lay:
             lines.append("\n[niri.layout]")
@@ -507,10 +704,22 @@ class YaziControlCenter(App):
 
         open(f"{DOTS}/theme.toml", "w", encoding="utf-8").write("\n".join(lines) + "\n")
         subprocess.run(["python3", f"{DOTS}/apply.py"], stdout=subprocess.DEVNULL)
-        if msg:
-            self.query_one("#st_msg", Static).update(f"[OK] {msg}")
+        if "Тема" in msg or "Цвет" in msg or "Прозрачность" in msg:
+            os.execv(sys.executable, [sys.executable] + sys.argv)
+        async def _refresh_ui():
+            await self.render_inspector(self.cur_item)
+            if msg:
+                self.query_one("#st_msg", Static).update(f"[OK] {msg}")
+        self.run_worker(_refresh_ui(), exclusive=True)
 
-    def on_button_pressed(self, ev: Button.Pressed) -> None:
+    def run_pkg_task(self, cmd: str):
+        async def _worker():
+            proc = await asyncio.create_subprocess_exec("kitty", "--class", "tui-popup", "-e", "bash", "-c", cmd)
+            await proc.wait()
+            await self.render_inspector(self.cur_item)
+        self.run_worker(_worker(), exclusive=True)
+
+    async def on_button_pressed(self, ev: Button.Pressed) -> None:
         bid = ev.button.id or ""
         n = self.cfg.setdefault("niri", {})
         outs = n.setdefault("outputs", {})
@@ -521,10 +730,23 @@ class YaziControlCenter(App):
 
         if bid.startswith("act_preset_"):
             name = bid[11:].replace("_", " ")
-            pr = PRESETS[name]
+            pr = get_all_presets()[name]
             self.cfg["palette"].update({k: v for k, v in pr.items() if k != "calinator"})
-            self.cfg["system"]["calinator_theme"] = pr["calinator"]
-            self.write_and_apply(f"Тема «{name}» применена! Переоткройте окно (Mod+I).")
+            self.cfg["system"]["calinator_theme"] = pr.get("calinator", "match-omarchy")
+            self.write_and_apply(f"Тема «{name}» применена!")
+        elif bid == "act_savetheme":
+            tname = self.query_one("#inp_new_theme", Input).value.strip()
+            if tname:
+                save_custom_theme(tname, self.cfg["palette"], self.cfg["system"].get("calinator_theme", "match-omarchy"))
+                await self.render_inspector("presets")
+                self.query_one("#st_msg", Static).update(f"[OK] Тема «{tname}» сохранена!")
+            else:
+                self.query_one("#st_msg", Static).update("[ERR] Введите название темы")
+        elif bid.startswith("act_deltheme_"):
+            tname = bid[13:].replace("_", " ")
+            delete_custom_theme(tname)
+            await self.render_inspector("presets")
+            self.query_one("#st_msg", Static).update(f"[OK] Тема «{tname}» удалена")
         elif bid.startswith("act_color_"):
             key = bid[10:]
             val = self.query_one("#inp_val", Input).value.strip()
@@ -557,6 +779,14 @@ class YaziControlCenter(App):
             val = self.query_one("#inp_val", Input).value.strip() if bid == "act_ring_custom" else bid[9:]
             lay["ring_width"] = int(val)
             self.write_and_apply(f"Толщина рамки: {val}px")
+        elif bid == "act_wbtoggle_sel":
+            toggle_wb_module(self.wb_sel)
+            await self.render_inspector("wb_modules")
+        elif bid.startswith("act_wbshow_"):
+            mod = bid[11:].replace("__", "/")
+            toggle_wb_module(mod)
+            self.wb_sel = mod
+            await self.render_inspector("wb_modules")
         elif bid.startswith("act_dispcfg_"):
             out = bid[12:]
             m_str = self.query_one("#inp_dmode", Input).value.strip()
@@ -578,20 +808,38 @@ class YaziControlCenter(App):
             if opt:
                 inp["kb_options"] = opt
                 self.write_and_apply(f"Раскладка: {opt}")
+        elif bid == "act_inst_bt":
+            cmd = "sudo pacman -S --needed bluetui bluez bluez-utils && sudo systemctl enable --now bluetooth; echo 'Готово!'; read -n 1"
+            self.run_pkg_task(cmd)
+        elif bid == "act_inst_pwr":
+            cmd = "sudo pacman -S --needed power-profiles-daemon && sudo systemctl enable --now power-profiles-daemon; echo 'Готово!'; read -n 1"
+            self.run_pkg_task(cmd)
+        elif bid == "act_srv_bt":
+            self.run_pkg_task("sudo systemctl enable --now bluetooth; read -n 1")
         elif bid.startswith("act_inst_"):
             pkg = bid[9:]
-            subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "bash", "-c", f"sudo pacman -S {pkg}; echo 'Готово! Переоткройте ControlCenter.'; read -n 1"])
+            self.run_pkg_task(f"sudo pacman -S --needed {pkg}; echo 'Готово!'; read -n 1")
+        elif bid.startswith("act_rm_"):
+            pkg = bid[7:]
+            self.run_pkg_task(f"sudo pacman -Rns {pkg}; echo 'Удалено!'; read -n 1")
         elif bid == "act_wp_none":
             self.cfg["system"]["wallpaper_mode"] = "none"
             subprocess.run(["pkill", "-f", "asciieye_bg.py"], stderr=subprocess.DEVNULL)
             subprocess.run(["pkill", "-x", "swww-daemon"], stderr=subprocess.DEVNULL)
             self.write_and_apply("Обои отключены")
+        elif bid.startswith("act_eyelogo_"):
+            lpath = self.query_one("#inp_eyelogo", Input).value.strip() if bid == "act_eyelogo_custom" else f"{DOTS}/extras/asciieye/logos/{bid[12:]}.png"
+            if os.path.isfile(lpath):
+                self.cfg["system"]["wallpaper_logo"] = lpath
+                self.cfg["system"]["wallpaper_mode"] = "asciieye"
+                self.write_and_apply("Символ asciieye обновлён!")
+                subprocess.run(["pkill", "-9", "-f", "[a]sciieye_bg.py"], stderr=subprocess.DEVNULL); env = os.environ.copy(); env["LD_PRELOAD"] = "/usr/lib/libgtk4-layer-shell.so"; subprocess.Popen(["python3", EYE_SCRIPT], env=env, start_new_session=True, stdout=open("/tmp/eye.log", "w"), stderr=subprocess.STDOUT)
+            else:
+                self.query_one("#st_msg", Static).update("[ERR] Файл символа не найден")
         elif bid == "act_wp_asciieye":
             self.cfg["system"]["wallpaper_mode"] = "asciieye"
-            subprocess.run(["pkill", "-x", "swww-daemon"], stderr=subprocess.DEVNULL)
-            subprocess.run(["pkill", "-f", "asciieye_bg.py"], stderr=subprocess.DEVNULL)
-            subprocess.Popen(["niri", "msg", "action", "spawn", "--", "env", "LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so", "python", EYE_SCRIPT])
             self.write_and_apply("Включены живые ASCII-обои")
+            subprocess.run(["pkill", "-x", "swww-daemon"], stderr=subprocess.DEVNULL); subprocess.run(["pkill", "-9", "-f", "[a]sciieye_bg.py"], stderr=subprocess.DEVNULL); env = os.environ.copy(); env["LD_PRELOAD"] = "/usr/lib/libgtk4-layer-shell.so"; subprocess.Popen(["python3", EYE_SCRIPT], env=env, start_new_session=True, stdout=open("/tmp/eye.log", "w"), stderr=subprocess.STDOUT)
         elif bid == "act_wp_img":
             wpath = self.query_one("#inp_val", Input).value.strip()
             if os.path.isfile(wpath):
@@ -612,6 +860,7 @@ class YaziControlCenter(App):
         elif bid.startswith("act_pwr_"):
             mode = bid[8:]
             subprocess.run(["powerprofilesctl", "set", mode], stderr=subprocess.DEVNULL)
+            await self.render_inspector(self.cur_item)
             self.query_one("#st_msg", Static).update(f"[OK] Профиль питания: {mode}")
         elif bid == "act_save_city":
             city = self.query_one("#inp_val", Input).value.strip()
@@ -619,7 +868,7 @@ class YaziControlCenter(App):
                 self.cfg["system"]["city"] = city
                 self.write_and_apply(f"Город обновлён: {city}")
         elif bid == "act_git_backup":
-            res = subprocess.run(["bash", "-c", f"cd {DOTS} && git add . && git commit -m 'Backup via YaziControlCenter'"], capture_output=True, text=True)
+            res = subprocess.run(["bash", "-c", f"cd {DOTS} && git add . && git commit -m 'Backup via ControlCenter'"], capture_output=True, text=True)
             self.query_one("#st_msg", Static).update("[OK] Снимок сохранён в Git!" if res.returncode == 0 else "[INFO] Нет новых изменений для коммита")
         elif bid.startswith("act_rsave_"):
             rmatch = self.query_one("#inp_rmatch", Input).value.strip()
@@ -666,4 +915,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--cat", default="visual")
     args = parser.parse_args()
-    YaziControlCenter(start_cat=args.cat).run()
+    ControlCenter(start_cat=args.cat).run()

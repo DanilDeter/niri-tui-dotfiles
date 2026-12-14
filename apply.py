@@ -126,6 +126,7 @@ window#waybar {{
 #memory,
 #custom-language,
 #clock,
+#custom-weather,
 #tray,
 #custom-notif,
 #custom-power {{
@@ -464,7 +465,7 @@ subprocess.run(["fish", "-c", tide_safe], stderr=subprocess.DEVNULL)
 
 # 11. Перекрашиваем живые обои asciieye и запускаем только если wallpaper_enabled == True
 eye_json = "/home/danil/asciieye/wlp-ng/project.json"
-eye_script = "/home/danil/.config/quickshell/asciieye_bg.py"
+eye_script = "{DOTS}/extras/asciieye/asciieye_bg.py"
 
 def hex_to_norm_rgb(h):
     h = h.lstrip("#")
@@ -609,20 +610,18 @@ if idle_sec > 0:
 
 # Layout (gaps, focus-ring, default-column-width)
 lay = niri_sec.get("layout", {})
-if lay:
-    lblk = ["layout {"]
-    if "gaps" in lay:
-        lblk.append(f'    gaps {lay["gaps"]}')
-    if "col_width" in lay:
-        lblk.append(f'    default-column-width {{ proportion {lay["col_width"]}; }}')
-    if "ring_width" in lay:
-        rw = int(lay["ring_width"])
-        if rw <= 0:
-            lblk.append("    focus-ring { off; }")
-        else:
-            lblk.append(f'    focus-ring {{\n        width {rw}\n        active-color "{p["fg"]}"\n        inactive-color "{p["border"]}"\n    }}')
-    lblk.append("}")
-    out_lines.append("\n".join(lblk))
+rw = int(lay.get("ring_width", 2))
+lblk = ["layout {"]
+if "gaps" in lay:
+    lblk.append(f'    gaps {lay["gaps"]}')
+if "col_width" in lay:
+    lblk.append(f'    default-column-width {{ proportion {lay["col_width"]}; }}')
+if rw <= 0:
+    lblk.append("    focus-ring { off; }")
+else:
+    lblk.append(f'    focus-ring {{\n        width {rw}\n        active-color "{p["fg"]}"\n        inactive-color "{p["border"]}"\n    }}')
+lblk.append("}")
+out_lines.append("\n".join(lblk))
 
 # Мониторы из [niri.outputs]
 for out_name, odata in niri_sec.get("outputs", {}).items():
@@ -698,3 +697,141 @@ if os.path.isfile(k_theme):
     kt += f"\nbackground_opacity {op_float}\n"
     open(k_theme, "w", encoding="utf-8").write(kt)
     subprocess.run(["killall", "-SIGUSR1", "kitty"], stderr=subprocess.DEVNULL)
+
+# 15. Интеграция TUI-темы textfox для Firefox из theme.toml
+import glob as _glob, shutil as _shutil
+tf_src = f"{DOTS}/extras/textfox/chrome"
+if os.path.isdir(tf_src):
+    for _prof in (_glob.glob(f"{HOME}/.config/mozilla/firefox/*.default*") + _glob.glob(f"{HOME}/.mozilla/firefox/*.default*")):
+        ff_chrome = f"{_prof}/chrome"
+        _shutil.copytree(tf_src, ff_chrome, dirs_exist_ok=True)
+        tf_vars = f"""
+/* Auto-generated palette from theme.toml */
+:root {{
+  --tf-bg: {p['bg']} !important;
+  --tf-accent: {p['fg']} !important;
+  --tf-border: {p['border']} !important;
+  --tf-border-transition: {p['fg']} !important;
+  --tf-font-family: "{s['font']}", monospace !important;
+}}
+#navigator-toolbox:focus-within,
+#sidebar-box:focus-within,
+#tabbrowser-tabbox:focus-within {{
+  --tf-border: {p['fg']} !important;
+}}
+"""
+        for css_name in ("userChrome.css", "userContent.css"):
+            target_css = f"{ff_chrome}/{css_name}"
+            if os.path.isfile(target_css):
+                cur = open(target_css, encoding="utf-8").read()
+                open(target_css, "w", encoding="utf-8").write(cur + tf_vars)
+
+# 16. Генерация цветовой схемы для Vim / Neovim
+vim_colors = f"""hi clear
+if exists("syntax_on")
+  syntax reset
+endif
+let g:colors_name = "rice"
+hi Normal       guifg={p['fg']} guibg={p['bg']}
+hi NonText      guifg={p['border']} guibg={p['bg']}
+hi LineNr       guifg={p['fg_dim']} guibg={p['bg_alt']}
+hi CursorLine   guibg={p['bg_alt']}
+hi CursorLineNr guifg={p['fg_bright']} guibg={p['bg_alt']} gui=bold
+hi Visual       guifg={p['fg_bright']} guibg={p['hover_bg']}
+hi Search       guifg={p['bg']} guibg={p['fg_bright']} gui=bold
+hi StatusLine   guifg={p['fg_bright']} guibg={p['hover_bg']} gui=bold
+hi StatusLineNC guifg={p['fg_dim']} guibg={p['bg_alt']}
+hi VertSplit    guifg={p['border']} guibg={p['bg']}
+hi Comment      guifg={p['fg_dim']} gui=italic
+hi String       guifg={p['fg_bright']}
+hi Statement    guifg={p['fg_bright']} gui=bold
+hi Type         guifg={p['fg']} gui=bold
+hi Constant     guifg={p['fg_bright']}
+hi Error        guifg={p['danger']} guibg={p['danger_bg']}
+"""
+os.makedirs(f"{DOTS}/config/vim/colors", exist_ok=True)
+open(f"{DOTS}/config/vim/colors/rice.vim", "w", encoding="utf-8").write(vim_colors)
+
+# 17. Синхронизация цветов экрана входа Ly (/etc/ly/config.ini)
+if os.path.isfile("/etc/ly/config.ini"):
+    def to_ly_hex(h):
+        return "0x00" + h.lstrip("#").upper()
+    ly_txt = open("/etc/ly/config.ini", encoding="utf-8").read()
+    repls = {
+        "bg": to_ly_hex(p["bg"]),
+        "fg": to_ly_hex(p["fg"]),
+        "border_fg": to_ly_hex(p["border"]),
+        "err_fg": to_ly_hex(p["danger"]),
+    }
+    for k, v in repls.items():
+        ly_txt = re.sub(rf'(?m)^#?\s*{k}\s*=.*$', f'{k} = {v}', ly_txt)
+    os.makedirs(f"{DOTS}/config/ly", exist_ok=True)
+    ly_local = f"{DOTS}/config/ly/config.ini"
+    open(ly_local, "w", encoding="utf-8").write(ly_txt)
+    subprocess.run(["sudo", "-n", "/usr/bin/cp", ly_local, "/etc/ly/config.ini"], stderr=subprocess.DEVNULL)
+
+# 18. Смена центрального символа в живых обоях asciieye
+wp_logo = s.get("wallpaper_logo", "")
+if wp_logo and os.path.isfile(wp_logo):
+    import shutil as _sh
+    for _d in (f"{DOTS}/extras/asciieye", f"{HOME}/.config/quickshell", f"{HOME}/asciieye"):
+        if os.path.isdir(_d):
+            _sh.copy2(wp_logo, f"{_d}/arch-seal.png")
+
+# 19. Синхронизация темы Vesktop (system24.theme.css) с theme.toml
+v_css = f"{DOTS}/config/vesktop/themes/system24.theme.css"
+if os.path.isfile(v_css):
+    vt = open(v_css, encoding="utf-8").read()
+    vt = re.sub(r'(?ms)/\* RICE_PALETTE_START \*/.*?/\* RICE_PALETTE_END \*/\n?', '', vt)
+    override = f"""/* RICE_PALETTE_START */
+:root {{
+  --font: "{s['font']}", monospace !important;
+  --accent-1: {p['fg_bright']} !important;
+  --accent-2: {p['fg']} !important;
+  --accent-3: {p['fg']} !important;
+  --accent-4: {p['fg_dim']} !important;
+  --accent-5: {p['border']} !important;
+  --accent-new: {p['danger']} !important;
+  --bg-1: {p['hover_bg']} !important;
+  --bg-2: {p['bg_alt']} !important;
+  --bg-3: {p['bg']} !important;
+  --bg-4: {p['bg']} !important;
+  --hover: {p['hover_bg']} !important;
+  --active: {p['hover_bg']} !important;
+  --text-1: {p['fg_bright']} !important;
+  --text-2: {p['fg']} !important;
+  --text-3: {p['fg']} !important;
+  --text-4: {p['fg_dim']} !important;
+  --text-5: {p['border']} !important;
+  --border-light: {p['border']} !important;
+  --border: {p['border']} !important;
+  --border-hover: {p['fg']} !important;
+}}
+/* RICE_PALETTE_END */
+"""
+    open(v_css, "w", encoding="utf-8").write(vt.rstrip() + "\n\n" + override)
+
+# 20. Синхронизация промпта Fish (Tide) с палитрой theme.toml
+if os.path.isfile("/usr/bin/fish"):
+    bg_h = p["hover_bg"].lstrip("#")
+    bg_a = p["bg_alt"].lstrip("#")
+    fg_b = p["fg_bright"].lstrip("#")
+    fg_n = p["fg"].lstrip("#")
+    dng  = p["danger"].lstrip("#")
+    dng_bg = p["danger_bg"].lstrip("#")
+    fg_d = p["fg_dim"].lstrip("#")
+    fish_cmds = [
+        "set -U tide_git_bg_color normal",
+        "set -U tide_git_bg_color_unstable normal",
+        "set -U tide_git_bg_color_urgent normal",
+        f"set -U tide_git_color_branch {fg_d}",
+        f"set -U tide_git_color_dirty {fg_n}",
+        f"set -U tide_git_color_untracked {fg_n}",
+        f"set -U tide_git_color_staged {fg_b}",
+        f"set -U tide_pwd_color_dirs {fg_b}",
+        f"set -U tide_pwd_color_anchors {fg_b}",
+        f"set -U tide_character_color {fg_b}",
+        f"set -U tide_character_color_failure {dng}",
+        f"set -U tide_os_color {fg_b}",
+    ]
+    subprocess.run(["fish", "-c", "; ".join(fish_cmds)], stderr=subprocess.DEVNULL)

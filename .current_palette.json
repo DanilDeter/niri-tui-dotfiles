@@ -1,0 +1,11 @@
+{
+  "bg": "#0a0f0a",
+  "bg_alt": "#0d140d",
+  "border": "#2d5f2d",
+  "hover_bg": "#1f4d1f",
+  "fg": "#7fdf7f",
+  "fg_bright": "#a5f0a5",
+  "fg_dim": "#5fbf5f",
+  "danger": "#ff4d4d",
+  "danger_bg": "#2a0f0f"
+}

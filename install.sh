@@ -1,34 +1,70 @@
 #!/usr/bin/env bash
 set -e
 
-DOTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_SRC="$DOTS_DIR/config"
-CONFIG_DST="$HOME/.config"
+DOTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+echo "=== Установка Niri TUI Rice ==="
 
-DIRS=("waybar" "gtklock" "mako" "fuzzel" "calinator" "niri" "fish" "kitty" "yazi")
+# 1. Установка базовых пакетов из официальных репозиториев Arch Linux
+CORE_PKGS=(
+    niri waybar kitty yazi fuzzel mako gtklock swayidle
+    python python-textual ttf-jetbrains-mono-nerd
+    qt5ct qt6ct vim neovim brightnessctl pamixer playerctl
+    networkmanager xdg-desktop-portal xdg-desktop-portal-gtk
+)
+echo "[1/5] Установка базовых пакетов (pacman)..."
+sudo pacman -S --needed --noconfirm "${CORE_PKGS[@]}"
 
-mkdir -p "$CONFIG_SRC" "$CONFIG_DST"
+# 2. Установка AUR-утилит (wiremix, calinator, termfilechooser) при наличии yay/paru
+AUR_HELPER=$(command -v yay || command -v paru || true)
+if [ -n "$AUR_HELPER" ]; then
+    echo "[2/5] Установка TUI-утилит из AUR ($AUR_HELPER)..."
+    $AUR_HELPER -S --needed --noconfirm wiremix calinator xdg-desktop-portal-termfilechooser-git || true
+else
+    echo "[!] AUR-хелпер (yay/paru) не найден. Установите wiremix, calinator и xdg-desktop-portal-termfilechooser-git вручную."
+fi
 
-for dir in "${DIRS[@]}"; do
-    # Если папка уже есть в ~/.config и это не симлинк — переносим её в dotfiles (первичная миграция)
-    if [ -d "$CONFIG_DST/$dir" ] && [ ! -L "$CONFIG_DST/$dir" ]; then
-        echo "[MIGRATE] Переносим ~/.config/$dir -> dotfiles/config/$dir"
-        mv "$CONFIG_DST/$dir" "$CONFIG_SRC/$dir"
-    fi
+# 3. Опциональные модули (без навязывания bloatware)
+read -rp "Включить живые ASCII-обои (asciieye) по умолчанию? [y/N]: " ans_eye
+if [[ "$ans_eye" =~ ^[Yy]$ ]]; then
+    sudo pacman -S --needed --noconfirm python-gobject gtk4-layer-shell webkitgtk-6.0
+    sed -i 's/wallpaper_mode.*/wallpaper_mode = "asciieye"/' "$DOTS/theme.toml"
+else
+    sed -i 's/wallpaper_mode.*/wallpaper_mode = "none"/' "$DOTS/theme.toml"
+fi
 
-    # Создаём символическую ссылку, если папка есть в репозитории
-    if [ -d "$CONFIG_SRC/$dir" ]; then
-        rm -rf "$CONFIG_DST/$dir"
-        ln -s "$CONFIG_SRC/$dir" "$CONFIG_DST/$dir"
-        echo "[LINK] ~/.config/$dir -> $CONFIG_SRC/$dir"
+# 4. Создание символических ссылок
+echo "[3/5] Привязка конфигураций (~/.config)..."
+mkdir -p ~/.config ~/.vim ~/.config/nvim
+CONFIG_DIRS=(niri waybar kitty yazi fuzzel mako gtklock qt5ct qt6ct xdg-desktop-portal-termfilechooser fish)
+for dir in "${CONFIG_DIRS[@]}"; do
+    if [ -d "$DOTS/config/$dir" ]; then
+        rm -rf "$HOME/.config/$dir"
+        ln -s "$DOTS/config/$dir" "$HOME/.config/$dir"
     fi
 done
 
-# Исправляем жёстко вписанный путь /home/danil на текущий $HOME пользователя
-find "$CONFIG_SRC" -type f \( -name "*.sh" -o -name "*.py" -o -name "*.jsonc" -o -name "*.ini" -o -name "*.kdl" \) \
-    -exec sed -i "s|/home/danil|$HOME|g" {} +
+ln -sf "$DOTS/config/vim/vimrc" "$HOME/.vimrc"
+ln -sfn "$DOTS/config/vim/colors" "$HOME/.vim/colors"
+ln -sf "$DOTS/config/nvim/init.lua" "$HOME/.config/nvim/init.lua"
+ln -sfn "$DOTS/config/vim/colors" "$HOME/.config/nvim/colors"
 
-chmod +x "$CONFIG_SRC"/waybar/*.sh "$CONFIG_SRC"/waybar/*.py "$CONFIG_SRC"/gtklock/*.sh "$CONFIG_SRC"/gtklock/*.py 2>/dev/null || true
 
-echo ""
-echo "[SUCCESS] Все конфиги связаны! Запустите 'python3 $DOTS_DIR/apply.py' для применения темы."
+# Автоподключение темы system24 для Vesktop
+mkdir -p "$HOME/.config/vesktop/themes" "$HOME/.config/vesktop/settings"
+ln -sf "$DOTS/config/vesktop/themes/system24.theme.css" "$HOME/.config/vesktop/themes/system24.theme.css"
+python3 -c '
+import json, os
+p = os.path.expanduser("~/.config/vesktop/settings/settings.json")
+d = json.load(open(p)) if os.path.isfile(p) else {}
+t = d.setdefault("enabledThemes", [])
+if "system24.theme.css" not in t: t.append("system24.theme.css")
+json.dump(d, open(p, "w"), indent=4)
+'
+
+# 5. Права на выполнение и применение единой темы
+echo "[4/5] Применение палитры (apply.py)..."
+chmod +x "$DOTS/apply.py" "$DOTS/control_center.py"
+find "$DOTS/config" -type f \( -name "*.sh" -o -name "*.py" \) -exec chmod +x {} +
+python3 "$DOTS/apply.py"
+
+echo "[5/5] Установка завершена! Перезапустите сессию Niri (Mod+Shift+E)."

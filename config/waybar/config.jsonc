@@ -3,19 +3,9 @@
   "position": "top",
   "height": 28,
   "spacing": 4,
-  "modules-left": ["niri/workspaces", "niri/window"],
+  "modules-left": ["niri/workspaces"],
   "modules-center": ["clock"],
-  "modules-right": [
-    "tray",
-    "network",
-    "cpu",
-    "custom/gpu",
-    "memory",
-    "pulseaudio",
-    "custom/language",
-    "custom/notif",
-    "custom/power"
-  ],
+  "modules-right": ["tray", "network", "cpu", "custom/gpu", "memory", "pulseaudio", "custom/language", "custom/notif", "custom/power"],
 
   "niri/workspaces": {
     "format": "{value}",
@@ -25,6 +15,12 @@
     "format": "{}",
     "max-length": 70,
     "separate-outputs": true
+  },
+  "custom/weather": {
+    "exec": "~/.config/waybar/weather.sh",
+    "interval": 1800,
+    "on-click": "kitty --class tui-popup -e ~/.config/waybar/weather.sh --popup",
+    "tooltip": false
   },
   "clock": {
     "locale": "C.UTF-8",
