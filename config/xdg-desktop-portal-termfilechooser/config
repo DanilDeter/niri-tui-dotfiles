@@ -1,0 +1,4 @@
+[filechooser]
+cmd=/home/danil/.config/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh
+default_dir=/home/danil
+env=TERMCMD=kitty --class tui-filechooser

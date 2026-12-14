@@ -8,8 +8,13 @@ fg_bright = "#a5f0a5"
 fg_dim    = "#5fbf5f"
 danger    = "#ff4d4d"
 danger_bg = "#2a0f0f"
+newt      = "green"
 
 [system]
-font      = "JetBrainsMono Nerd Font"
-city      = "Yekaterinburg"
-opacity   = "ee"
+font              = "JetBrainsMono Nerd Font"
+city              = "Yekaterinburg"
+opacity           = "ed"
+calinator_theme   = "match-omarchy"
+animations        = true
+idle_sec          = 300
+wallpaper_enabled = true

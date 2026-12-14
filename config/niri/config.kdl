@@ -80,7 +80,6 @@ input {
 /-output "eDP-1" {
     // Uncomment this line to disable this output.
     // off
-
     // Resolution and, optionally, refresh rate of the output.
     // The format is "<width>x<height>" or "<width>x<height>@<refresh rate>".
     // If the refresh rate is omitted, niri will pick the highest refresh rate
@@ -125,7 +124,7 @@ layout {
     focus-ring {
         width 2
         active-color "#7fdf7f"
-        inactive-color "#1f4d1f"
+        inactive-color "#7fdf7f"
     }
 
     border { off; }
@@ -179,9 +178,16 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 // The wiki explains how to configure individual animations:
 // https://niri-wm.github.io/niri/Configuration:-Animations
 animations {
+    // off
+    // off
+    // off
+    // off
+    // off
+    // off
+    // off
+    // off
     // Uncomment to turn off all animations.
     // off
-
     // Slow down all animations by this factor. Values below 1 speed them up instead.
     // slowdown 3.0
 }
@@ -256,6 +262,28 @@ window-rule {
     default-window-height { fixed 350; }
 }
 
+// В разделе window-rule:
+window-rule {
+    match app-id="tui-settings"
+    open-floating true
+    default-column-width { fixed 880; }
+    default-window-height { fixed 620; }
+}
+
+window-rule {
+    match app-id="xdg-desktop-portal-gnome"
+    open-floating true
+    default-column-width { fixed 680; }
+    default-window-height { fixed 500; }
+}
+
+window-rule {
+    match app-id="tui-filechooser"
+    open-floating true
+    default-column-width { fixed 960; }
+    default-window-height { fixed 620; }
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
@@ -264,9 +292,9 @@ binds {
     Mod+W hotkey-overlay-title="Browser: firefox" { spawn "firefox"; }
 	Mod+E hotkey-overlay-title="Files: yazi" { spawn "kitty" "sh" "-c" "yazi; exit"; }
 	Mod+D hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel" "--show" "drun"; }
-    Super+Alt+L hotkey-overlay-title="Lock" { spawn "/home/danil/.config/gtklock/lock.sh"; }
-
-    // звук и медиа
+    Mod+Alt+L hotkey-overlay-title="Lock" { spawn "/home/danil/.config/gtklock/lock.sh"; }
+	Mod+I hotkey-overlay-title="Settings" { spawn "kitty" "--class" "tui-settings" "-e" "/home/danil/dotfiles/control_center.py"; }    // звук и медиа
+    Mod+Slash hotkey-overlay-title="Keybinds & Settings" { spawn "kitty" "--class" "tui-settings" "-e" "/home/danil/dotfiles/control_center.py" "--cat" "keybinds"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
     XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
@@ -326,8 +354,6 @@ binds {
     // рабочие столы: альтернативные клавиши
     Mod+Page_Down { focus-workspace-down; }
     Mod+Page_Up   { focus-workspace-up; }
-    Mod+U         { focus-workspace-down; }
-    Mod+I         { focus-workspace-up; }
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
     Mod+Ctrl+U { move-column-to-workspace-down; }
@@ -405,29 +431,31 @@ binds {
     Mod+Shift+P { power-off-monitors; }
 }
 
-output "DP-2" {
-    mode "1920x1080@179.999"
-    position x=0 y=0
-    scale 1
-}
-
 output "HDMI-A-3" {
     mode "1920x1080@75.003"
-    position x=1920 y=0
     scale 1
+    position x=1920 y=0
 }
 
 environment {
     KITTY_ENABLE_CSD "no"
+    QT_QPA_PLATFORMTHEME "qt6ct"
 }
 
 prefer-no-csd
 
 spawn-at-startup "mako"
-spawn-at-startup "env" "LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so" "python" "/home/danil/.config/quickshell/asciieye_bg.py"
 
 gestures {
     hot-corners {
-        off
+        // off
     }
 }
+
+
+output "DP-2" {
+    mode "1920x1080@60.000"
+    position x=0 y=0
+}
+
+include "rice-overrides.kdl"

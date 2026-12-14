@@ -62,7 +62,7 @@
     "format-ethernet": "ETH",
     "format-disconnected": "NET —",
     "tooltip-format": "{ifname}: {essid} ({ipaddr})\n↑ {bandwidthUpBytes}  ↓ {bandwidthDownBytes}",
-    "on-click": "kitty --class tui-popup -e env NEWT_COLORS='root=green,black;window=green,black;border=black,black;shadow=black,black;title=brightgreen,black;button=green,black;actbutton=black,green;listbox=green,black;actlistbox=black,green;actsellistbox=black,green;textbox=green,black;acttextbox=brightgreen,black;entry=brightgreen,black;label=green,black;checkbox=green,black;actcheckbox=black,green' nmtui-connect"
+    "on-click": "kitty --class tui-popup -e env NEWT_COLORS='root=green,black;window=green,black;border=black,black;shadow=black,black;title=green,black;button=green,black;actbutton=black,green;listbox=green,black;actlistbox=black,green;actsellistbox=black,green;textbox=green,black;acttextbox=green,black;entry=green,black;label=green,black;checkbox=green,black;actcheckbox=black,green' nmtui-connect"
   },
   "cpu": {
     "format": "CPU {usage}%",

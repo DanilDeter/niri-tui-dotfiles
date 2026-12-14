@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import glob, os, select, shutil, subprocess, sys, termios, time, tty
+import glob, os, select, shutil, subprocess, sys, termios, time, tomllib, tty
 from rich.console import Console
 from rich.layout import Layout
 from rich.live import Live
@@ -7,18 +7,23 @@ from rich.panel import Panel
 from rich.table import Table
 from rich import box
 
+HOME = os.path.expanduser("~")
+with open(f"{HOME}/dotfiles/theme.toml", "rb") as f:
+    P = tomllib.load(f)["palette"]
+
 console = Console()
 cpu_hist = [0] * 18
 gpu_hist = [0] * 18
 
 def make_bar(pct, width=18):
     filled = min(width, max(0, int(pct * width / 100)))
-    color = "#ff4d4d" if pct >= 85 else "#a5f0a5" if pct >= 65 else "#7fdf7f"
-    return f"[{color}]{'█' * filled}[/][#2d5f2d]{'░' * (width - filled)}[/]"
+    color = P["danger"] if pct >= 85 else P["fg_bright"] if pct >= 65 else P["fg"]
+    return f"[{color}]{'█' * filled}[/][{P['border']}]{'░' * (width - filled)}[/]"
 
 def make_spark(arr):
     sparks = "▁▂▃▄▅▆▇█"
-    return "".join(sparks[min(7, max(0, int(v * 7 / 100)))] for v in arr)
+    s = "".join(sparks[min(7, max(0, int(v * 7 / 100)))] for v in arr)
+    return f"[{P['fg']}]{s}[/]"
 
 def get_cpu():
     def read():
@@ -42,7 +47,6 @@ def get_cpu():
     return pct, temp
 
 def get_gpu():
-    # NVIDIA
     try:
         out = subprocess.check_output(
             ["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"],
@@ -53,7 +57,6 @@ def get_gpu():
             return int(u), f"{t}°C", f"{float(mu)/1024:.1f}/{float(mt)/1024:.1f} GB"
     except Exception:
         pass
-    # AMD / Intel
     pct = 0
     for p in glob.glob("/sys/class/drm/card*/device/gpu_busy_percent"):
         try:
@@ -126,52 +129,50 @@ def build_ui():
     cpu_hist = cpu_hist[1:] + [cpu_pct]
     gpu_hist = gpu_hist[1:] + [gpu_pct]
 
-    # Таблица CPU / GPU / RAM
     compute = Table(box=None, expand=True, padding=(0, 1))
-    compute.add_column("Метрика", style="bold #a5f0a5", width=8)
-    compute.add_column("Шкала", width=20)
-    compute.add_column("Загрузка", style="bold #7fdf7f", width=22)
-    compute.add_column("График / Датчики", style="#5fbf5f")
+    compute.add_column("Метрика", style=f"bold {P['fg_bright']}", width=8, no_wrap=True)
+    compute.add_column("Шкала", width=19, no_wrap=True)
+    compute.add_column("Загрузка", style=f"bold {P['fg']}", width=22, no_wrap=True)
+    compute.add_column("График / Датчики", style=P["fg"], no_wrap=True)
 
     compute.add_row(
         "CPU",
         make_bar(cpu_pct),
-        f"{cpu_pct:3d}%  │  TEMP: [bold #a5f0a5]{cpu_temp}[/]",
+        f"{cpu_pct:3d}%  │  TEMP: [bold {P['fg_bright']}]{cpu_temp}[/]",
         make_spark(cpu_hist)
     )
     gpu_extra = f"VRAM: {gpu_vram}" if gpu_vram else make_spark(gpu_hist)
     compute.add_row(
         "GPU",
         make_bar(gpu_pct),
-        f"{gpu_pct:3d}%  │  TEMP: [bold #a5f0a5]{gpu_temp}[/]",
+        f"{gpu_pct:3d}%  │  TEMP: [bold {P['fg_bright']}]{gpu_temp}[/]",
         gpu_extra
     )
     compute.add_row(
         "RAM",
         make_bar(ram_pct),
-        f"{ram_pct:3d}%  │  [bold #a5f0a5]{ram_used:.1f} / {ram_tot:.1f} GB[/]",
+        f"{ram_pct:3d}%  │  [bold {P['fg_bright']}]{ram_used:.1f} / {ram_tot:.1f} GB[/]",
         f"Свободно: {ram_tot - ram_used:.1f} GB"
     )
 
-    # Таблица накопителей
     storage = Table(box=None, expand=True, padding=(0, 1))
-    storage.add_column("Раздел", style="bold #a5f0a5", width=9, no_wrap=True)
-    storage.add_column("Диск", style="#5fbf5f", width=11, no_wrap=True)
+    storage.add_column("Раздел", style=f"bold {P['fg_bright']}", width=9, no_wrap=True)
+    storage.add_column("Диск", style=P["fg_dim"], width=11, no_wrap=True)
     storage.add_column("Шкала", width=19, no_wrap=True)
-    storage.add_column("Занято", style="bold #7fdf7f", no_wrap=True)
+    storage.add_column("Занято", style=f"bold {P['fg']}", no_wrap=True)
 
     for mnt, dev, pct, used_g, tot_g in disks:
         storage.add_row(
             mnt,
             dev,
             make_bar(pct),
-            f"{pct:3d}% │ [bold #a5f0a5]{used_g:.1f}/{tot_g:.1f}G[/] ({tot_g - used_g:.1f}G free)"
+            f"{pct:3d}% │ [bold {P['fg_bright']}]{used_g:.1f}/{tot_g:.1f}G[/] ({tot_g - used_g:.1f}G free)"
         )
 
     layout = Layout()
     layout.split_column(
-        Layout(Panel(compute, title="[bold #a5f0a5][ SYSTEM TELEMETRY ][/]", border_style="#2d5f2d", box=box.SQUARE), size=7),
-        Layout(Panel(storage, title="[bold #a5f0a5][ STORAGE DRIVES ][/]", border_style="#2d5f2d", box=box.SQUARE))
+        Layout(Panel(compute, title=f"[bold {P['fg_bright']}][ SYSTEM TELEMETRY ][/]", border_style=P["border"], box=box.SQUARE), size=7),
+        Layout(Panel(storage, title=f"[bold {P['fg_bright']}][ STORAGE DRIVES ][/]", border_style=P["border"], box=box.SQUARE))
     )
     return layout
 

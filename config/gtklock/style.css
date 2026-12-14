@@ -1,5 +1,5 @@
 * {
-  font-family: "JetBrainsMono Nerd Font", "FiraCode Nerd Font", monospace;
+  font-family: "JetBrainsMono Nerd Font", monospace;
   color: #7fdf7f;
   border-radius: 0px;
   box-shadow: none;
@@ -38,18 +38,10 @@
 }
 
 #user-name {
-  font-family: "JetBrainsMono Nerd Font", monospace;
-  font-size: 13px;
-  font-weight: bold;
-  color: #7fdf7f;
-  background-color: #0d140d;
-  border: 1px solid #2d5f2d;
-  padding: 8px 14px;
-  min-width: 381px;
-  margin-bottom: 8px;
+  font-size: 14px;
+  color: #a5f0a5;
+  margin-bottom: 10px;
 }
-
-
 
 #input-label,
 #window-box button {
@@ -81,7 +73,7 @@ entry:focus {
 
 button,
 button:backdrop {
-  background-color: #0a0f0a;
+  background-color: #0d140d;
   background-image: none;
   color: #7fdf7f;
   border: 1px solid #2d5f2d;
@@ -97,11 +89,17 @@ button:hover {
   color: #ff4d4d;
 }
 
-#powerbar-box button {
-  background-color: #0a0f0a;
-  background-image: none;
+#playerctl-box,
+box#playerctl-box {
+  background-color: #0d140d;
   border: 1px solid #2d5f2d;
-  margin: 4px;
+  padding: 12px 20px;
+  margin-top: 24px;
+}
+
+#playerctl-box label {
+  font-size: 15px;
+  color: #7fdf7f;
 }
 
 #playerctl-box image {
@@ -111,29 +109,9 @@ button:hover {
   margin-right: 12px;
 }
 
-
-#playerctl-box button {
-  background-color: #0a0f0a;
-  border: 1px solid #2d5f2d;
-  color: #7fdf7f;
-  padding: 4px 10px;
-  margin: 0px 3px;
-}
-
-#playerctl-box,
-box#playerctl-box {
+#powerbar-box button {
   background-color: #0d140d;
+  background-image: none;
   border: 1px solid #2d5f2d;
-  padding: 12px 18px;
-  margin-top: 16px;
-}
-
-#playerctl-box label {
-  font-size: 13px;
-  color: #7fdf7f;
-}
-
-#playerctl-box button:hover {
-  background-color: #1f4d1f;
-  border-color: #7fdf7f;
+  margin: 4px;
 }

@@ -1,0 +1,9 @@
+[opener]
+cura = [
+    { run = 'setsid UltiMaker-Cura %s >/dev/null 2>&1 &', desc = "Открыть в UltiMaker Cura" },
+]
+
+[open]
+prepend_rules = [
+    { url = "*.{stl,STL,3mf,3MF,obj,OBJ}", use = "cura" },
+]

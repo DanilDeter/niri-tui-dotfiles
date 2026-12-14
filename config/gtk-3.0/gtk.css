@@ -1,0 +1,56 @@
+@define-color window_bg_color #0a0f0a;
+@define-color window_fg_color #7fdf7f;
+@define-color view_bg_color #0d140d;
+@define-color view_fg_color #7fdf7f;
+@define-color headerbar_bg_color #0d140d;
+@define-color headerbar_fg_color #a5f0a5;
+@define-color card_bg_color #0d140d;
+@define-color card_fg_color #7fdf7f;
+@define-color dialog_bg_color #0a0f0a;
+@define-color dialog_fg_color #7fdf7f;
+@define-color popover_bg_color #0d140d;
+@define-color popover_fg_color #7fdf7f;
+@define-color accent_bg_color #1f4d1f;
+@define-color accent_fg_color #a5f0a5;
+@define-color accent_color #7fdf7f;
+
+window, dialog, messagedialog {
+  background-color: #0a0f0a;
+  color: #7fdf7f;
+  border: 1px solid #2d5f2d;
+  border-radius: 0px;
+}
+
+headerbar {
+  background-color: #0d140d;
+  color: #a5f0a5;
+  border-bottom: 1px solid #2d5f2d;
+  box-shadow: none;
+}
+
+button {
+  background-color: #0d140d;
+  background-image: none;
+  color: #7fdf7f;
+  border: 1px solid #2d5f2d;
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+button:hover, button:checked, button.suggested-action {
+  background-color: #1f4d1f;
+  color: #a5f0a5;
+  border-color: #7fdf7f;
+}
+
+list, row, frame, .card, scrolledwindow {
+  background-color: #0d140d;
+  color: #7fdf7f;
+  border-color: #2d5f2d;
+  border-radius: 0px;
+}
+
+row:selected, row:hover {
+  background-color: #1f4d1f;
+  color: #a5f0a5;
+}
