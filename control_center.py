@@ -337,14 +337,14 @@ def parse_kdl_binds():
 class ControlCenter(App):
     _LANG = detect_lang(load_cfg().get("system", {}))
     BINDINGS = [
-        Binding("h", "go_left", "Back" if _LANG == "en" else "Назад"),
-        Binding("l", "go_right", "Enter" if _LANG == "en" else "Внутрь"),
+        Binding("h", "col_left", "Back" if _LANG == "en" else "Назад"),
+        Binding("l", "col_right", "Enter" if _LANG == "en" else "Внутрь"),
         Binding("j", "move_down", "Down" if _LANG == "en" else "Вниз"),
         Binding("k", "move_up", "Up" if _LANG == "en" else "Вверх"),
         Binding("q", "quit", "Quit" if _LANG == "en" else "Выход"),
-        Binding("left", "go_left", "Back", show=False),
-        Binding("right", "go_right", "Enter", show=False),
-        Binding("escape", "go_left", "Back", show=False),
+        Binding("left", "col_left", "Back", show=False),
+        Binding("right", "col_right", "Enter", show=False),
+        Binding("escape", "col_left", "Back", show=False),
     ]
 
     def __init__(self, start_cat="visual"):
