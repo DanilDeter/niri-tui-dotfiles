@@ -1,5 +1,5 @@
-from dataclasses import replace
 #!/usr/bin/env python3
+from dataclasses import replace
 from textual.binding import Binding
 import argparse, asyncio, sys, json, os, re, shutil, subprocess, tomllib
 from textual.app import App, ComposeResult
