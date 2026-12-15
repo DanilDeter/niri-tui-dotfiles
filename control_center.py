@@ -1,5 +1,5 @@
-from textual.binding import Binding
 #!/usr/bin/env python3
+from textual.binding import Binding
 import argparse, asyncio, sys, json, os, re, shutil, subprocess, tomllib
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
