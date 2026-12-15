@@ -890,6 +890,7 @@ class ControlCenter(App):
             f'hover_bg  = "{p["hover_bg"]}"', f'fg        = "{p["fg"]}"', f'fg_bright = "{p["fg_bright"]}"',
             f'fg_dim    = "{p["fg_dim"]}"', f'danger    = "{p["danger"]}"', f'danger_bg = "{p["danger_bg"]}"',
             f'newt      = "{p.get("newt", "green")}"', "", "[system]",
+            f'lang              = "{s.get("lang", "auto")}"',
             f'font              = "{s.get("font", "JetBrainsMono Nerd Font")}"',
             f'city              = "{s.get("city", "Yekaterinburg")}"',
             f'opacity           = "{s.get("opacity", "ee")}"',

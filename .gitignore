@@ -5,3 +5,4 @@ __pycache__/
 .current_palette.json
 custom_themes.json
 config/niri/rice-overrides.kdl
+config/fish/fish_variables
