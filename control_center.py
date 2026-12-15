@@ -319,6 +319,13 @@ class ControlCenter(App):
             f".preview-box:focus {{ border: solid {p['fg']}; }}",
         ])
 
+    def loc(self, text: str) -> str:
+        lang = detect_lang(self.cfg.get("system", {}))
+        if " / " in text:
+            parts = text.split(" / ", 1)
+            return parts[0] if lang == "en" else parts[1]
+        return self.tr(text)
+
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
         with Horizontal(id="cols"):
@@ -369,7 +376,7 @@ class ControlCenter(App):
                 items.append((safe_id, blbl))
 
         for iid, lbl in items:
-            await lv.append(ListItem(Label(lbl), id=f"itm_{iid}"))
+            await lv.append(ListItem(Label(self.tr(lbl)), id=f"itm_{iid}"))
         if items:
             await self.render_inspector(items[0][0])
 
