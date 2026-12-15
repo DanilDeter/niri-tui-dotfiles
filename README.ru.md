@@ -85,6 +85,14 @@ cd ~/dotfiles
 * [asciieye](https://github.com/excepterr/asciieye.git) — Живые ASCII обои
 * [system24](https://github.com/refact0r/system24.git) — TUI-тема для Vesktop / Vencord с автосинхронизацией палитры
 
+* [linecast](https://github.com/ashuttl/linecast.git) — интерактивный прогноз погоды, радар, луна и звёздное небо в терминале
+* [SkyCast](https://github.com/prosto-chuvak/SkyCast.git) — карточка погоды в стиле fastfetch для всплывающей подсказки Waybar
+* [wlctl](https://github.com/aashish-thapa/wlctl.git) — современный TUI-менеджер Wi-Fi для Wayland
+* [veet](https://github.com/swadhinbiswas/veet.git) — умный деинсталлятор программ и остаточных конфигов
+* [kew](https://codeberg.org) — минималистичный терминальный аудиоплеер
+* [usbtree](https://github.com/gnomeria/usbtree.git) — инспектор дерева и нагрузки шины USB
+* [tuistore](https://github.com/Gheat1/tuistore.git) — каталог из 800+ TUI-приложений
+
 ## Разработка и архитектура
 
 * **Идея, дизайн и тестирование:** DanilDeter

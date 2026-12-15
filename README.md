@@ -86,6 +86,14 @@ cd ~/dotfiles
 * [asciieye](https://github.com/excepterr/asciieye.git) — Live ASCII shader wallpaper
 * [system24](https://github.com/refact0r/system24.git) — TUI theme for Vesktop / Vencord with palette sync
 
+* [linecast](https://github.com/ashuttl/linecast.git) — Interactive terminal weather, radar, moon & sky viewer
+* [SkyCast](https://github.com/prosto-chuvak/SkyCast.git) — Fastfetch-style ASCII weather card for Waybar tooltip
+* [wlctl](https://github.com/aashish-thapa/wlctl.git) — Modern TUI Wi-Fi manager for Wayland
+* [veet](https://github.com/swadhinbiswas/veet.git) — Smart package & residual config uninstaller
+* [kew](https://codeberg.org) — Minimalist terminal music player
+* [usbtree](https://github.com/gnomeria/usbtree.git) — USB bus topology & power inspector
+* [tuistore](https://github.com/Gheat1/tuistore.git) — Curated store of 800+ TUI applications
+
 ## Credits & Development
 
 * **Concept, Design & Testing:** DanilDeter
