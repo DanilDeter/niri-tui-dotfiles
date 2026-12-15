@@ -481,13 +481,13 @@ class ControlCenter(App):
         elif item_id.startswith("app_"):
             app_key = item_id[4:]
             apps_meta = {
-                "linecast": ("linecast", "[Theme Sync] [Theme Sync] Interactive weather, radar, moon & sky (on WTHR click)"),
-                "skycast": ("SkyCast", "[Theme Sync] [Theme Sync] Fastfetch-style weather card (on WTHR hover)"),
-                "calinator": ("calinator", "[Theme Sync] [Theme Sync] Minimalist TUI calendar (middle-click clock)"),
-                "veet": ("veet", "[Fixed RGB] [Fixed RGB] Smart package & residual config uninstaller"),
-                "kew": ("kew", "[Theme Sync] [Theme Sync] Minimalist terminal music player"),
-                "usbtree": ("usbtree", "[Fixed RGB] [Fixed RGB] USB bus topology & power inspector"),
-                "tuistore": ("tuistore", "[Fixed RGB] [Fixed RGB] Curated store of 800+ TUI applications"),
+                "linecast": ("linecast", "(Theme Sync) Interactive weather, radar, moon & sky (on WTHR click)"),
+                "skycast": ("SkyCast", "(Theme Sync) Fastfetch-style weather card (on WTHR hover)"),
+                "calinator": ("calinator", "(Theme Sync) Minimalist TUI calendar (middle-click clock)"),
+                "veet": ("veet", "(Fixed RGB) Smart package & residual config uninstaller"),
+                "kew": ("kew", "(Theme Sync) Minimalist terminal music player"),
+                "usbtree": ("usbtree", "(Fixed RGB) USB bus topology & power inspector"),
+                "tuistore": ("tuistore", "(Fixed RGB) Curated store of 800+ TUI applications"),
             }
             bin_name, desc = apps_meta[app_key]
             is_inst = bool(find_bin(bin_name))
@@ -912,9 +912,9 @@ class ControlCenter(App):
             inst_map = {
                 "linecast": ("linecast", f"pip install --user --break-system-packages git+{gh}/ashuttl/linecast.git"),
                 "skycast": ("SkyCast", f"cargo install --git {gh}/prosto-chuvak/SkyCast.git"),
-                "calinator": ("calinator", "[Theme Sync] yay -S --needed calinator"),
+                "calinator": ("calinator", "(Theme Sync) yay -S --needed calinator"),
                 "veet": ("veet", f'REPO="{gh}/swadhinbiswas/veet.git" BIN="veet"; {smart_git}'),
-                "kew": ("kew", "[Theme Sync] yay -S --needed kew"),
+                "kew": ("kew", "(Theme Sync) yay -S --needed kew"),
                 "usbtree": ("usbtree", f"yay -S --needed usbtree-bin || cargo install --git {gh}/gnomeria/usbtree.git"),
                 "tuistore": ("tuistore", f'REPO="{gh}/Gheat1/tuistore.git" BIN="tuistore"; {smart_git}'),
             }
