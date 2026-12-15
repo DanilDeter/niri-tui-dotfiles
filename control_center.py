@@ -1073,10 +1073,9 @@ class ControlCenter(App):
             self.query_one("#hdr_items", Static).update(self.tr("[ ПАРАМЕТРЫ ]"))
             self.query_one("#hdr_insp", Static).update(self.tr("[ ИНСПЕКТОР ]"))
             lv_c = self.query_one("#lv_cats", ListView)
-            await lv_c.clear()
-            for cid, lbl in CATEGORIES:
-                await lv_c.append(ListItem(Label(self.tr(lbl)), id=f"cat_{cid}"))
-            lv_c.index = 3
+            for idx_c, (cid, lbl) in enumerate(CATEGORIES):
+                if idx_c < len(lv_c.children):
+                    lv_c.children[idx_c].query_one(Label).update(self.tr(lbl))
             await self.populate_items("system")
             await self.render_inspector("lang")
             is_en = (detect_lang(self.cfg.get("system", {})) == "en")
