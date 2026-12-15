@@ -319,6 +319,11 @@ class ControlCenter(App):
             f".preview-box:focus {{ border: solid {p['fg']}; }}",
         ])
 
+    def tr(self, s: str) -> str:
+        if detect_lang(self.cfg.get("system", {})) == "en":
+            return EN_MAP.get(s, s)
+        return s
+
     def loc(self, text: str) -> str:
         lang = detect_lang(self.cfg.get("system", {}))
         if " / " in text:
