@@ -8,7 +8,7 @@ echo "=== Installing niri-tui-dotfiles ==="
 if command -v pacman >/dev/null 2>&1; then
     echo "[1/5] Detected Arch Linux (pacman)..."
     CORE_PKGS=(
-        niri waybar kitty yazi lsd fuzzel mako gtklock swayidle
+        niri waybar kitty lsd fuzzel mako gtklock swayidle
         python python-textual ttf-jetbrains-mono-nerd
         qt5ct qt6ct vim neovim brightnessctl pamixer playerctl
         networkmanager udisks2 udiskie xdg-desktop-portal xdg-desktop-portal-gtk
@@ -18,14 +18,14 @@ if command -v pacman >/dev/null 2>&1; then
     AUR_HELPER=$(command -v yay || command -v paru || true)
     if [ -n "$AUR_HELPER" ]; then
         echo "[2/5] Installing AUR TUI utilities ($AUR_HELPER)..."
-        $AUR_HELPER -S --needed --noconfirm wiremix calinator xdg-desktop-portal-termfilechooser-git || true
+        $AUR_HELPER -S --needed --noconfirm wiremix wlctl-bin elio-fm xdg-desktop-portal-termfilechooser-git || true
     fi
 elif command -v dnf >/dev/null 2>&1; then
     echo "[1/5] Detected Fedora / RHEL (dnf)..."
     sudo dnf install -y niri waybar kitty lsd fuzzel mako gtklock swayidle \
         python3 python3-textual qt5ct qt6ct vim neovim brightnessctl pamixer \
         playerctl NetworkManager udisks2 udiskie xdg-desktop-portal xdg-desktop-portal-gtk || true
-    echo "[!] Note: Install JetBrainsMono Nerd Font, yazi, wiremix and calinator via COPR/Cargo if needed."
+    echo "[!] Note: Install JetBrainsMono Nerd Font, yazi, wiremix and via COPR/Cargo if needed."
 elif command -v apt-get >/dev/null 2>&1; then
     echo "[1/5] Detected Debian / Ubuntu (apt)..."
     sudo apt-get update && sudo apt-get install -y waybar kitty lsd fuzzel mako swayidle \
@@ -48,7 +48,7 @@ fi
 # 3. Создание символических ссылок
 echo "[3/5] Linking configurations (~/.config)..."
 mkdir -p ~/.config ~/.vim ~/.config/nvim "$HOME/.config/vesktop/themes" "$HOME/.config/vesktop/settings"
-CONFIG_DIRS=(niri waybar kitty yazi lsd fuzzel mako gtklock qt5ct qt6ct xdg-desktop-portal-termfilechooser fish)
+CONFIG_DIRS=(niri waybar kitty lsd fuzzel mako gtklock qt5ct qt6ct xdg-desktop-portal-termfilechooser fish)
 for dir in "${CONFIG_DIRS[@]}"; do
     if [ -d "$DOTS/config/$dir" ]; then
         rm -rf "$HOME/.config/$dir"

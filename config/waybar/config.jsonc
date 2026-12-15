@@ -4,7 +4,7 @@
   "height": 28,
   "spacing": 4,
   "modules-left": ["niri/workspaces"],
-  "modules-center": ["clock"],
+  "modules-center": ["clock", "custom/weather"],
   "modules-right": ["tray", "network", "cpu", "custom/gpu", "memory", "pulseaudio", "custom/language", "custom/notif", "custom/power"],
 
   "niri/workspaces": {
@@ -20,7 +20,8 @@
     "exec": "~/.config/waybar/weather.sh",
     "interval": 1800,
     "on-click": "kitty --class tui-popup -e ~/.config/waybar/weather.sh --popup",
-    "tooltip": false
+    "return-type": "json",
+    "tooltip": true
   },
   "clock": {
     "locale": "C.UTF-8",
@@ -58,7 +59,7 @@
     "format-ethernet": "ETH",
     "format-disconnected": "NET —",
     "tooltip-format": "{ifname}: {essid} ({ipaddr})\n↑ {bandwidthUpBytes}  ↓ {bandwidthDownBytes}",
-    "on-click": "kitty --class tui-popup -e env NEWT_COLORS='root=green,black;window=green,black;border=black,black;shadow=black,black;title=green,black;button=green,black;actbutton=black,green;listbox=green,black;actlistbox=black,green;actsellistbox=black,green;textbox=green,black;acttextbox=green,black;entry=green,black;label=green,black;checkbox=green,black;actcheckbox=black,green' nmtui-connect"
+    "on-click": "kitty --class tui-popup -e env NEWT_COLORS='root=green,black;window=green,black;border=black,black;shadow=black,black;title=green,black;button=green,black;actbutton=black,green;listbox=green,black;actlistbox=black,green;actsellistbox=black,green;textbox=green,black;acttextbox=green,black;entry=green,black;label=green,black;checkbox=green,black;actcheckbox=black,green' wlctl-connect"
   },
   "cpu": {
     "format": "CPU {usage}%",

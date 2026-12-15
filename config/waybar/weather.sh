@@ -1,28 +1,39 @@
-#!/usr/bin/env python3
-import json, os, sys, tomllib, urllib.request, urllib.parse
+#!/usr/bin/env bash
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
-city = "Yekaterinburg"
-try:
-    with open(os.path.expanduser("~/dotfiles/theme.toml"), "rb") as f:
-        city = tomllib.load(f)["system"].get("city", "Yekaterinburg")
-except Exception:
-    pass
+CITY=$(grep -E '^city[[:space:]]*=' "$HOME/dotfiles/theme.toml" 2>/dev/null | cut -d'"' -f2)
 
-dom = "open-meteo" + ".com"
-if "--popup" in sys.argv:
-    os.system(f'curl -s "wttr.in/{urllib.parse.quote(city)}?lang=ru"; echo ""; read -n 1 -s -r -p "Нажмите любую клавишу..."')
-    sys.exit(0)
+if [ "$1" = "--popup" ]; then
+    if command -v linecast >/dev/null 2>&1; then
+        if [ -n "$CITY" ] && [ "$CITY" != "auto" ]; then
+            linecast location "$CITY" >/dev/null 2>&1 || true
+        fi
+        case "${LC_ALL:-$LANG}" in ru*) linecast language ru >/dev/null 2>&1 || true ;; esac
+        exec linecast weather
+    else
+        echo "linecast is not installed yet (install it in ControlCenter -> Apps & Modules)"
+        curl -s "wttr.in/${CITY}?lang=ru" || curl -s "wttr.in/?lang=ru"
+        read -n 1 -s -r -p "Press any key..."
+        exit 0
+    fi
+fi
 
-try:
-    q = urllib.parse.quote(city)
-    g_url = f"https://geocoding-api.{dom}/v1/search?name={q}&count=1&language=ru"
-    geo = json.loads(urllib.request.urlopen(g_url, timeout=4).read().decode())
-    lat, lon = geo["results"][0]["latitude"], geo["results"][0]["longitude"]
+# Получаем короткую строку для панели
+SHORT=$(curl -sf "wttr.in/${CITY}?format=%t" 2>/dev/null | tr -d '+')
+[ -z "$SHORT" ] && SHORT="N/A"
+TEXT="WTHR ${SHORT}"
 
-    w_url = f"https://api.{dom}/v1/forecast?latitude={lat}&longitude={lon}&current_weather=true"
-    w = json.loads(urllib.request.urlopen(w_url, timeout=4).read().decode())
-    temp = round(w["current_weather"]["temperature"])
-    sign = "+" if temp > 0 else ""
-    print(f"WTHR {sign}{temp}°C")
-except Exception:
-    print("WTHR --°C")
+# Если установлен skycast — берём ASCII-карточку погоды для tooltip, иначе запасной прогноз wttr.in
+if command -v SkyCast >/dev/null 2>&1; then
+    if [ -n "$CITY" ] && [ "$CITY" != "auto" ]; then
+        TIP=$(SkyCast -c "$CITY" 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g')
+    else
+        AUTO_CITY=$(curl -sf "wttr.in/?format=%l" 2>/dev/null | cut -d',' -f1)
+        TIP=$(SkyCast -c "${AUTO_CITY:-Moscow}" 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g')
+    fi
+else
+    TIP=$(curl -sf "wttr.in/${CITY}?format=%l:+%C+%t+(feels+like+%f)\nWind:+%w+%20Humidity:+%h" 2>/dev/null)
+fi
+[ -z "$TIP" ] && TIP="Click to open interactive forecast (linecast)"
+
+python3 -c 'import json, sys; print(json.dumps({"text": sys.argv[1], "tooltip": sys.argv[2]}))' "$TEXT" "$TIP"

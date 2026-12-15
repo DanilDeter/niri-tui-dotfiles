@@ -11,15 +11,15 @@
 | :---: | :---: |
 | ![Desktop](assets/main.png) | ![ControlCenter](assets/control_center.png) |
 
-| Рабочий процесс (Firefox + Yazi + Neovim) | Альтернативная тема (Amber CRT) |
+| Рабочий процесс (Firefox + Elio + Neovim) | Альтернативная тема (Amber CRT) |
 | :---: | :---: |
 | ![Workflow](assets/workflow.png) | ![Themes](assets/themes.png) |
 
-* **Единый движок тем (`theme.toml` + `apply.py`)**: одна палитра управляет цветами Niri, Waybar, Kitty, Yazi, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), экрана входа `Ly` `lsd` и живых обоев `asciieye`.
+* **Единый движок тем (`theme.toml` + `apply.py`)**: одна палитра управляет цветами Niri, Waybar, Kitty, Elio, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), экрана входа `Ly` `lsd` и живых обоев `asciieye`.
 * **ControlCenter (`Mod+I`)**: трёхколоночный Центр управления с навигацией стрелками (`← / ↓ / ↑ / →`) и клавишами `h / j / k / l`:
   * **Визуал и Темы**: готовые пресеты (*Matrix Phosphor*, *Amber CRT*, *Cyber Cyan*, *Monochrome Paper*), точечная настройка любого HEX-цвета с возможностью **сохранения собственных полноценных тем**, прозрачность, анимации, отступы `gaps`, ширина окон, толщина рамок и интерактивный визуальный **Конструктор Waybar** (`Shift + ←/→` или `Shift + H/L`).
   * **Дисплеи**: обзор и настройка разрешения, герцовки, масштаба и координат мониторов.
-  * **Устройства**: скорость мыши, инверсия прокрутки, переключение раскладки XKB, микшер `wiremix`, сеть `nmtui` и модульный Bluetooth `bluetui`.
+  * **Устройства**: скорость мыши, инверсия прокрутки, переключение раскладки XKB, микшер `wiremix`, сеть `wlctl / nmtui` и модульный Bluetooth `bluetui`.
   * **Система**: выбор режима обоев и центрального символа (`asciieye` / свои картинки `swww` / без обоев), таймер автоблокировки, профили питания, город погоды, дашборд ресурсов `sysdash` и быстрый бэкап в Git.
   * **Редакторы Window Rules и Keybinds (`Mod+/`)**: просмотр, создание и изменение правил окон и горячих клавиш прямо из TUI.
 * **Модульность без Bloatware**: опциональные компоненты (`bluetui`, `swww`, `power-profiles-daemon`, `asciieye`) устанавливаются и удаляются в один клик при необходимости.
@@ -48,7 +48,7 @@ cd ~/dotfiles
 | :--- | :--- |
 | `Mod + Return` | Открыть терминал **Kitty** |
 | `Mod + D` | Запустить лаунчер **Fuzzel** |
-| `Mod + E` | Открыть файловый менеджер **Yazi** |
+| `Mod + E` | Открыть файловый менеджер **Elio** |
 | `Mod + W` | Открыть браузер **Firefox** |
 | `Mod + I` | Открыть **ControlCenter** |
 | `Mod + /` | Шпаргалка и редактор горячих клавиш |
@@ -63,7 +63,7 @@ cd ~/dotfiles
 
 * [niri](https://github.com/niri-wm/niri.git) — скроллируемый тайлинговый Wayland-композитор
 * [Waybar](https://github.com/Alexays/Waybar.git) — настраиваемая системная панель для Wayland
-* [Yazi](https://github.com/sxyazi/yazi.git) — сверхбыстрый терминальный файловый менеджер (вдохновитель трёхколоночной навигации ControlCenter)
+* [Elio](https://github.com/sxelio/elio.git) — сверхбыстрый терминальный файловый менеджер (вдохновитель трёхколоночной навигации ControlCenter)
 * [Kitty](https://github.com/kovidgoyal/kitty.git) — аппаратно-ускоренный эмулятор терминала
 * [Textual](https://github.com/Textualize/textual.git) — TUI-фреймворк на Python, на котором написан `ControlCenter`
 * [textfox](https://github.com/adriankarlen/textfox.git) — минималистичная TUI-тема для Firefox
@@ -76,7 +76,7 @@ cd ~/dotfiles
 * [calinator](https://github.com/smanookian/calinator.git) — терминальный календарь
 * [swww](https://github.com/LGFae/swww.git) — демон обоев для Wayland
 * [bluetui](https://github.com/pythops/bluetui.git) — TUI-менеджер Bluetooth
-* [xdg-desktop-portal-termfilechooser](https://github.com/GermainZ/xdg-desktop-portal-termfilechooser.git) — системные диалоги выбора файлов через Yazi
+* [xdg-desktop-portal-termfilechooser](https://github.com/GermainZ/xdg-desktop-portal-termfilechooser.git) — системные диалоги выбора файлов через Elio
 * [asciieye](https://github.com/excepterr/asciieye.git) — Живые ASCII обои
 * [system24](https://github.com/refact0r/system24.git) — TUI-тема для Vesktop / Vencord с автосинхронизацией палитры
 

@@ -156,7 +156,7 @@ binds {
 
     Mod+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
     Mod+W hotkey-overlay-title="Browser: firefox" { spawn "firefox"; }
-	Mod+E hotkey-overlay-title="Files: yazi" { spawn "kitty" "sh" "-c" "yazi; exit"; }
+	Mod+E hotkey-overlay-title="Files: elio" { spawn "kitty" "sh" "-c" "elio; exit"; }
 	Mod+D hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel" "--show" "drun"; }
     Mod+Alt+L hotkey-overlay-title="Lock" { spawn "sh" "-c" "$HOME/.config/gtklock/lock.sh"; }
 	Mod+I hotkey-overlay-title="Settings" { spawn "kitty" "--class" "tui-settings" "-e" "sh" "-c" "$HOME/dotfiles/control_center.py"; }    // звук и медиа

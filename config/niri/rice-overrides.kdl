@@ -12,3 +12,18 @@ layout {
         inactive-color "#2d5f2d"
     }
 }
+
+// Auto-generated nirimod-style rules
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+    shadow {
+        off
+        softness 18
+        spread 2
+        color "#0a0f0a"
+    }
+}
+input {
+    
+}

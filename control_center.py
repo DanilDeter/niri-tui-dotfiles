@@ -45,6 +45,7 @@ CATEGORIES = [
     ("system", "4. Система"),
     ("rules", "5. Правила окон"),
     ("keybinds", "6. Горячие клавиши"),
+    ("apps", "7. Приложения и Модули"),
 ]
 
 STATIC_ITEMS = {
@@ -60,6 +61,9 @@ STATIC_ITEMS = {
         ("lay_gaps", "Отступы окон (gaps)"),
         ("lay_width", "Ширина окна по умолч."),
         ("lay_ring", "Рамка активного окна"),
+        ("lay_radius", "Скругление углов окон"),
+        ("lay_shadow", "Тени окон (shadow)"),
+        ("focus_mouse", "Фокус за мышью"),
         ("font", "Шрифт интерфейса"),
         ("wb_modules", "Конструктор Waybar"),
     ],
@@ -73,9 +77,19 @@ STATIC_ITEMS = {
         ("nat_scroll", "Инверсия прокрутки"),
         ("kb_layout", "Переключение раскладки"),
         ("tui_audio", "Микшер звука (wiremix)"),
-        ("tui_net", "Сеть и Wi-Fi (nmtui)"),
+        ("tui_net", "Сеть и Wi-Fi (wlctl)"),
         ("tui_bt", "Bluetooth (bluetui)"),
         ("usb", "USB и Накопители"),
+    ],
+    "apps": [
+        ("app_linecast", "Погода и карты (linecast)"),
+        ("app_skycast", "Погода в tooltip (SkyCast)"),
+        ("app_calinator", "TUI-календарь (calinator)"),
+        ("app_veet", "Деинсталлятор (veet)"),
+        ("app_vortex", "SSH-менеджер (vortex)"),
+        ("app_kew", "Аудиоплеер (kew)"),
+        ("app_usbtree", "Инспектор USB (usbtree)"),
+        ("app_tuistore", "Магазин TUI (tuistore)"),
     ],
     "system": [
         ("wallpaper", "Обои рабочего стола"),
@@ -197,6 +211,17 @@ def delete_custom_theme(name: str):
                 open(CUSTOM_THEMES_FILE, "w", encoding="utf-8").write(json.dumps(data, indent=2, ensure_ascii=False))
         except Exception:
             pass
+
+
+def find_bin(name: str):
+    if shutil.which(name):
+        return shutil.which(name)
+    home = os.path.expanduser("~")
+    for d in (f"{home}/.local/bin", f"{home}/.cargo/bin"):
+        cand = os.path.join(d, name)
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    return None
 
 def load_cfg():
     try:
@@ -439,7 +464,44 @@ class ControlCenter(App):
         s = self.cfg.get("system", {})
         lay = self.cfg.get("niri", {}).get("layout", {})
 
-        if item_id == "font":
+        if item_id == "lay_radius":
+            cur_r = int(s.get("corner_radius", 0))
+            box.mount(Static(f"Window corner radius / Скругление углов (current: {cur_r}px):"))
+            for r in (0, 6, 12):
+                box.mount(Button(f"{r} px {'(Retro sharp)' if r==0 else ''}", id=f"act_rad_{r}"))
+        elif item_id == "lay_shadow":
+            cur_sh = bool(s.get("window_shadow", False))
+            box.mount(Static(f"Window shadows / Тени окон: {'ON' if cur_sh else 'OFF'}"))
+            box.mount(Button("Enable shadows / Включить", id="act_shd_1"))
+            box.mount(Button("Disable shadows / Выключить", id="act_shd_0"))
+        elif item_id == "focus_mouse":
+            cur_ff = bool(s.get("focus_follows_mouse", False))
+            box.mount(Static(f"Focus follows mouse / Фокус за мышью: {'ON' if cur_ff else 'OFF'}"))
+            box.mount(Button("Enable / Включить", id="act_ffm_1"))
+            box.mount(Button("Disable / Выключить", id="act_ffm_0"))
+        elif item_id.startswith("app_"):
+            app_key = item_id[4:]
+            apps_meta = {
+                "linecast": ("linecast", "Interactive weather, radar, moon & sky (on WTHR click)"),
+                "skycast": ("SkyCast", "Fastfetch-style weather card (on WTHR hover)"),
+                "calinator": ("calinator", "Minimalist TUI calendar (middle-click clock)"),
+                "veet": ("veet", "Smart package & residual config uninstaller"),
+                "vortex": ("vortex", "TUI SSH connection & server manager"),
+                "kew": ("kew", "Minimalist terminal music player"),
+                "usbtree": ("usbtree", "USB bus topology & power inspector"),
+                "tuistore": ("tuistore", "Curated store of 800+ TUI applications"),
+            }
+            bin_name, desc = apps_meta[app_key]
+            is_inst = bool(find_bin(bin_name))
+            box.mount(Static(f"[bold]{bin_name}[/] — {desc}"))
+            if is_inst:
+                box.mount(Static("Status: [bold]Installed / Установлено[/]"))
+                box.mount(Button(f"Launch / Запустить {bin_name}", id=f"act_apprun_{app_key}"))
+                box.mount(Button(f"[ Uninstall / Удалить {bin_name} ]", id=f"act_apprm_{app_key}"))
+            else:
+                box.mount(Static("Status: Not installed / Не установлено"))
+                box.mount(Button(f"Install / Установить {bin_name}", id=f"act_appinst_{app_key}"))
+        elif item_id == "font":
             cur_f = s.get("font", "JetBrainsMono Nerd Font")
             box.mount(Static(f"Active font / Текущий шрифт: {cur_f}"))
             box.mount(Button("Refresh font list / Обновить список", id="act_font_refresh"))
@@ -594,8 +656,19 @@ class ControlCenter(App):
             box.mount(Static("Управление громкостью:"))
             box.mount(Button("Открыть микшер (wiremix)", id="act_run_audio"))
         elif item_id == "tui_net":
-            box.mount(Static("Управление Wi-Fi и Ethernet:"))
-            box.mount(Button("Открыть сеть (nmtui)", id="act_run_net"))
+            import glob
+            has_wifi = len(glob.glob("/sys/class/net/*/wireless")) > 0
+            if not has_wifi:
+                box.mount(Static("Wi-Fi адаптер не обнаружен (подключён Ethernet):"))
+                box.mount(Button("Настроить сеть и IP (nmtui)", id="act_run_net"))
+            elif shutil.which("wlctl"):
+                box.mount(Static("Управление Wi-Fi (wlctl) и сетью:"))
+                box.mount(Button("Открыть Wi-Fi менеджер (wlctl)", id="act_run_net"))
+                box.mount(Button("Открыть расширенный nmtui", id="act_run_nmtui"))
+            else:
+                box.mount(Static("Модуль wlctl для Wi-Fi не установлен:"))
+                box.mount(Button("Установить wlctl (yay / AUR)", id="act_aur_wlctl"))
+                box.mount(Button("Открыть сеть (nmtui)", id="act_run_net"))
         elif item_id == "usb":
             box.mount(Static("Подключённые USB-накопители и разделы:"))
             box.mount(Button("Обновить список дисков", id="act_usb_refresh"))
@@ -620,7 +693,7 @@ class ControlCenter(App):
                             status = f"Смонтирован: {mp}" if mp else "Не смонтирован"
                             box.mount(Static(f"\n[bold]/dev/{name}[/] ({lbl}, {sz}) — {status}"))
                             if mp:
-                                box.mount(Button(f"Открыть /dev/{name} в Yazi", id=f"act_usb_open_{name}"))
+                                box.mount(Button(f"Открыть /dev/{name} в Elio", id=f"act_usb_open_{name}"))
                                 box.mount(Button(f"Безопасно извлечь /dev/{name}", id=f"act_usb_eject_{name}"))
                             else:
                                 box.mount(Button(f"Смонтировать и открыть /dev/{name}", id=f"act_usb_mount_{name}"))
@@ -799,7 +872,88 @@ class ControlCenter(App):
         rules = n.setdefault("rules", {})
         binds = n.setdefault("binds", {})
 
-        if bid.startswith("act_setfont_"):
+        if bid.startswith("act_rad_"):
+            self.cfg["system"]["corner_radius"] = int(bid.split("_")[-1])
+            self.write_and_apply("Corner radius updated")
+        elif bid.startswith("act_shd_"):
+            self.cfg["system"]["window_shadow"] = (bid.split("_")[-1] == "1")
+            self.write_and_apply("Window shadow updated")
+        elif bid.startswith("act_ffm_"):
+            self.cfg["system"]["focus_follows_mouse"] = (bid.split("_")[-1] == "1")
+            self.write_and_apply("Focus-follows-mouse updated")
+        elif bid.startswith("act_apprun_"):
+            app_key = bid[11:]
+            city = self.cfg.get("system", {}).get("city", "auto")
+            sc_arg = f'-c "{city}"' if city and city != "auto" else '-c "Yekaterinburg"'
+            run_map = {
+                "linecast": "linecast weather",
+                "skycast": f"SkyCast {sc_arg}; echo ''; read -n 1 -s -r -p 'Press any key...'",
+                "calinator": "calinator",
+                "veet": "veet",
+                "vortex": "vortex",
+                "kew": "kew",
+                "usbtree": "usbtree",
+                "tuistore": "tuistore",
+            }
+            subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "bash", "-c", f"export PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; {run_map[app_key]}"])
+        elif bid.startswith("act_appinst_"):
+            app_key = bid[12:]
+            gh = "https://github.com"
+            smart_git = (
+                'rm -rf /tmp/tui_bld && git clone --depth 1 "$REPO" /tmp/tui_bld && cd /tmp/tui_bld && '
+                'mkdir -p "$HOME/.local/bin" && '
+                'if [ -f Cargo.toml ]; then cargo install --path .; '
+                'elif [ -f go.mod ]; then if [ -d ./cmd/vps-manager ]; then go build -o "$HOME/.local/bin/$BIN" ./cmd/vps-manager; else GOBIN="$HOME/.local/bin" go install ./...; fi; '
+                'elif [ -f pyproject.toml ] || [ -f setup.py ]; then pip install --user --break-system-packages .; '
+                'elif [ -f Makefile ]; then make && sudo make install; '
+                'elif [ -f "$BIN" ]; then install -m 755 "$BIN" "$HOME/.local/bin/$BIN"; '
+                'elif [ -f "$BIN.sh" ]; then install -m 755 "$BIN.sh" "$HOME/.local/bin/$BIN"; '
+                'elif [ -f "$BIN.py" ]; then install -m 755 "$BIN.py" "$HOME/.local/bin/$BIN"; '
+                'else ls -la && echo "Unknown build system"; fi; '
+                'cd "$HOME" && rm -rf /tmp/tui_bld'
+            )
+            inst_map = {
+                "linecast": ("linecast", f"pip install --user --break-system-packages git+{gh}/ashuttl/linecast.git"),
+                "skycast": ("SkyCast", f"cargo install --git {gh}/prosto-chuvak/SkyCast.git"),
+                "calinator": ("calinator", "yay -S --needed calinator"),
+                "veet": ("veet", f'REPO="{gh}/swadhinbiswas/veet.git" BIN="veet"; {smart_git}'),
+                "vortex": ("vortex", f'REPO="{gh}/berkayyytech/vortex.git" BIN="vortex"; {smart_git}'),
+                "kew": ("kew", "yay -S --needed kew"),
+                "usbtree": ("usbtree", f"yay -S --needed usbtree-bin || cargo install --git {gh}/gnomeria/usbtree.git"),
+                "tuistore": ("tuistore", f'REPO="{gh}/Gheat1/tuistore.git" BIN="tuistore"; {smart_git}'),
+            }
+            bin_name, cmd_str = inst_map[app_key]
+            self.query_one("#st_msg", Static).update(f"Installing {bin_name}...")
+            proc = await asyncio.create_subprocess_exec(
+                "kitty", "--class", "tui-popup", "-e", "bash", "-c",
+                f'export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"; {cmd_str}; echo ""; read -n 1 -s -r -p "Press any key..."'
+            )
+            await proc.wait()
+            await self.render_inspector(f"app_{app_key}")
+            if find_bin(bin_name):
+                self.query_one("#st_msg", Static).update(f"[OK] Installed {bin_name}")
+            else:
+                self.query_one("#st_msg", Static).update(f"[ERR] Failed to install {bin_name}")
+        elif bid.startswith("act_apprm_"):
+            app_key = bid[10:]
+            rm_map = {
+                "linecast": "pip uninstall -y --break-system-packages linecast",
+                "skycast": "cargo uninstall SkyCast",
+                "calinator": "sudo pacman -Rns --noconfirm calinator",
+                "veet": "cargo uninstall veet",
+                "vortex": "cargo uninstall vortex",
+                "kew": "sudo pacman -Rns --noconfirm kew",
+                "usbtree": "sudo pacman -Rns --noconfirm usbtree-bin 2>/dev/null || cargo uninstall usbtree",
+                "tuistore": "cargo uninstall tuistore",
+            }
+            proc = await asyncio.create_subprocess_exec(
+                "kitty", "--class", "tui-popup", "-e", "bash", "-c",
+                f"export PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; {rm_map[app_key]}; echo 'Removed!'; read -n 1 -s -r -p 'Press any key...'"
+            )
+            await proc.wait()
+            await self.render_inspector(f"app_{app_key}")
+            self.query_one("#st_msg", Static).update(f"[OK] Removed {app_key}")
+        elif bid.startswith("act_setfont_"):
             pkg = bid[12:]
             fmap = {
                 "ttf-jetbrains-mono-nerd": "JetBrainsMono Nerd Font",
@@ -1029,10 +1183,25 @@ class ControlCenter(App):
             self.write_and_apply(f"Пользовательский бинд {bk} удалён")
         elif bid == "act_run_audio":
             subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "wiremix", "-v", "output"])
-        elif bid == "act_run_net":
-            c = self.cfg.get("palette", {}).get("newt", "green")
-            nc = f"root={c},black;window={c},black;border=black,black;shadow=black,black;title={c},black;button={c},black;actbutton=black,{c};listbox={c},black;actlistbox=black,{c};actsellistbox=black,{c};textbox={c},black;acttextbox={c},black;entry={c},black;label={c},black;checkbox={c},black;actcheckbox=black,{c}"
-            subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "env", f"NEWT_COLORS={nc}", "nmtui-connect"])
+        elif bid == "act_aur_wlctl":
+            self.query_one("#st_msg", Static).update("Installing wlctl via yay/paru...")
+            cmd = "if command -v yay >/dev/null; then yay -S --needed wlctl-bin || yay -S --needed wlctl-bin; elif command -v paru >/dev/null; then paru -S --needed wlctl-bin || yay -S --needed wlctl-bin; elif command -v cargo >/dev/null; then cargo install wlctl; else echo 'Установите yay или paru'; read -n 1 -s -r; fi"
+            proc = await asyncio.create_subprocess_exec("kitty", "--class", "tui-popup", "-e", "bash", "-c", cmd)
+            await proc.wait()
+            if shutil.which("wlctl"):
+                self.query_one("#st_msg", Static).update("[OK] wlctl установлен!")
+            else:
+                self.query_one("#st_msg", Static).update("[ERR] Установка wlctl не завершена")
+            await self.render_inspector("tui_net")
+        elif bid in ("act_run_net", "act_run_nmtui"):
+            import glob
+            has_wifi = len(glob.glob("/sys/class/net/*/wireless")) > 0
+            if bid == "act_run_net" and has_wifi and shutil.which("wlctl"):
+                subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "wlctl"])
+            else:
+                c = self.cfg.get("palette", {}).get("newt", "green")
+                nc = f"root={c},black;window={c},black;border=black,black;shadow=black,black;title={c},black;button={c},black;actbutton=black,{c};listbox={c},black;actlistbox=black,{c};actsellistbox=black,{c};textbox={c},black;acttextbox={c},black;entry={c},black;label={c},black;checkbox={c},black;actcheckbox=black,{c}"
+                subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "env", f"NEWT_COLORS={nc}", "nmtui"])
         elif bid == "act_open_usbtree":
             subprocess.Popen(["niri", "msg", "action", "spawn", "--", "kitty", "--class", "tui-popup", "-e", "usbtree"])
         elif bid == "act_inst_usbtree":
@@ -1050,7 +1219,7 @@ class ControlCenter(App):
                     if c.get("name") == dev and c.get("mountpoint"):
                         mp = c["mountpoint"]
             if mp:
-                subprocess.Popen(["niri", "msg", "action", "spawn", "--", "kitty", "-e", "yazi", mp])
+                subprocess.Popen(["niri", "msg", "action", "spawn", "--", "kitty", "-e", "elio", mp])
                 await self.render_inspector("usb")
                 self.query_one("#st_msg", Static).update(f"[OK] Открыто: {mp}")
             else:

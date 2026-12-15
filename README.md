@@ -10,17 +10,17 @@ A minimalist, keyboard-driven TUI rice for **Arch Linux** powered by the **Niri*
 | :---: | :---: |
 | ![Desktop](assets/main.png) | ![ControlCenter](assets/control_center.png) |
 
-| Tiling Workflow (Firefox + Yazi + Neovim) | Alternative Theme Preset (Amber CRT) |
+| Tiling Workflow (Firefox + Elio + Neovim) | Alternative Theme Preset (Amber CRT) |
 | :---: | :---: |
 | ![Workflow](assets/workflow.png) | ![Themes](assets/themes.png) |
 
 ## Key Features
 
-* **Unified Theme Engine (`theme.toml` + `apply.py`)**: A single color palette dynamically styles Niri, Waybar, Kitty, Yazi, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), the `Ly` display manager, Fish (`Tide`), `lsd`, and `asciieye` live wallpapers.
+* **Unified Theme Engine (`theme.toml` + `apply.py`)**: A single color palette dynamically styles Niri, Waybar, Kitty, Elio, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), the `Ly` display manager, Fish (`Tide`), `lsd`, and `asciieye` live wallpapers.
 * **ControlCenter (`Mod+I`)**: A 3-column Miller-style configuration hub navigated with arrow keys (`← / ↓ / ↑ / →`) or `h / j / k / l`:
   * **Visuals & Themes**: Built-in presets (*Matrix Phosphor*, *Amber CRT*, *Cyber Cyan*, *Monochrome Paper*), per-token HEX color customization with the ability to **save and manage custom themes**, window opacity, animations, layout `gaps`, default column width, focus-ring thickness, **1-click Nerd Font manager** (`JetBrainsMono`, `Terminess`, `BigBlueTerm437`), and a live interactive **Waybar Module Builder** (`Shift + ←/→` or `Shift + H/L`).
   * **Displays**: Monitor overview and configuration for resolution, refresh rate, scale, and layout coordinates.
-  * **Devices**: Mouse acceleration speed, natural scrolling, XKB layout switching, `wiremix` audio mixer, `nmtui` networking, modular `bluetui` Bluetooth, and **1-click USB storage mounter/ejector** (`udiskie` + `Yazi`).
+  * **Devices**: Mouse acceleration speed, natural scrolling, XKB layout switching, `wiremix` audio mixer, `wlctl / nmtui` networking, modular `bluetui` Bluetooth, and **1-click USB storage mounter/ejector** (`udiskie` + `Elio`).
   * **System**: Wallpaper mode and central logo switcher (`asciieye` / custom images via `swww` / solid background), auto-lock idle timer, power profiles, weather location, `sysdash` resource monitor, automatic **RU / EN interface localization**, one-click Git backup, and **safe GitHub self-updater** (preserves user themes & monitor overrides).
   * **Window Rules & Keybinds Editors (`Mod+/`)**: Inspect, create, and edit Niri window rules and keybindings directly from the TUI.
 * **Zero Bloatware Modularity**: Optional tools (`bluetui`, `swww`, `power-profiles-daemon`, `asciieye`) can be installed or removed on demand in one click.
@@ -43,13 +43,18 @@ cd ~/dotfiles
 ./install.sh
 ```
 
+## Modular TUI App Store & Smart Weather
+
+* **Zero Bloatware Architecture**: Optional utilities (`linecast`, `SkyCast`, `calinator`, `veet`, `vortex`, `kew`, `usbtree`, `tuistore`) are kept out of the mandatory install and can be installed, launched, or removed in 1 click inside **ControlCenter → 7. Apps & Modules**.
+* **Dual-Layer Weather (`WTHR`)**: Hovering over the Waybar weather module displays a fastfetch-style ASCII weather card via **SkyCast**, while clicking opens the full interactive radar/forecast TUI via **linecast**.
+
 ## Keybindings
 
 | Shortcut | Action |
 | :--- | :--- |
 | `Mod + Return` | Open **Kitty** terminal |
 | `Mod + D` | Launch **Fuzzel** app launcher |
-| `Mod + E` | Open **Yazi** file manager |
+| `Mod + E` | Open **Elio** file manager |
 | `Mod + W` | Open **Firefox** browser |
 | `Mod + I` | Open **ControlCenter** |
 | `Mod + /` | Keybinds cheatsheet & editor |
@@ -64,7 +69,7 @@ cd ~/dotfiles
 
 * [niri](https://github.com/niri-wm/niri.git) — Scrollable-tiling Wayland compositor
 * [Waybar](https://github.com/Alexays/Waybar.git) — Highly customizable Wayland bar
-* [Yazi](https://github.com/sxyazi/yazi.git) — Blazing fast terminal file manager (inspiration for ControlCenter's 3-column navigation)
+* [Elio](https://github.com/sxelio/elio.git) — Blazing fast terminal file manager (inspiration for ControlCenter's 3-column navigation)
 * [Kitty](https://github.com/kovidgoyal/kitty.git) — GPU-accelerated terminal emulator
 * [Textual](https://github.com/Textualize/textual.git) — Python TUI framework powering `ControlCenter`
 * [textfox](https://github.com/adriankarlen/textfox.git) — Minimalist TUI theme for Firefox
@@ -77,7 +82,7 @@ cd ~/dotfiles
 * [calinator](https://github.com/smanookian/calinator.git) — Terminal calendar widget
 * [swww](https://github.com/LGFae/swww.git) — Efficient animated wallpaper daemon for Wayland
 * [bluetui](https://github.com/pythops/bluetui.git) — TUI Bluetooth manager
-* [xdg-desktop-portal-termfilechooser](https://github.com/GermainZ/xdg-desktop-portal-termfilechooser.git) — Native file dialogs via Yazi
+* [xdg-desktop-portal-termfilechooser](https://github.com/GermainZ/xdg-desktop-portal-termfilechooser.git) — Native file dialogs via Elio
 * [asciieye](https://github.com/excepterr/asciieye.git) — Live ASCII shader wallpaper
 * [system24](https://github.com/refact0r/system24.git) — TUI theme for Vesktop / Vencord with palette sync
 

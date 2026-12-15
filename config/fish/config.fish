@@ -26,3 +26,12 @@ function _sync_tide_pwd --on-variable tide_pwd_color_home
     functions -e _tide_item_pwd 2>/dev/null
     source (functions --details _tide_item_pwd) 2>/dev/null
 end
+
+function babel
+    if test (count $argv) -gt 0
+        babelfish-shell < $argv[1] | source
+    else
+        babelfish-shell | source
+    end
+end
+
