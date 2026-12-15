@@ -45,7 +45,7 @@ cd ~/dotfiles
 
 ## Modular TUI App Store & Smart Weather
 
-* **Zero Bloatware Architecture**: Optional utilities (`linecast`, `SkyCast`, `calinator`, `veet`, `vortex`, `kew`, `usbtree`, `tuistore`) are kept out of the mandatory install and can be installed, launched, or removed in 1 click inside **ControlCenter → 7. Apps & Modules**.
+* **Zero Bloatware Architecture**: Optional utilities (`linecast`, `SkyCast`, `calinator`, `veet`, `kew`, `usbtree`, `tuistore`) are kept out of the mandatory install and can be installed, launched, or removed in 1 click inside **ControlCenter → 7. Apps & Modules**.
 * **Dual-Layer Weather (`WTHR`)**: Hovering over the Waybar weather module displays a fastfetch-style ASCII weather card via **SkyCast**, while clicking opens the full interactive radar/forecast TUI via **linecast**.
 
 ## Keybindings
