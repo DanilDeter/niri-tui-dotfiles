@@ -345,11 +345,11 @@ class ControlCenter(App):
         Binding("left", "col_left", "Back", show=False),
         Binding("right", "col_right", "Enter", show=False),
         Binding("escape", "col_left", "Back", show=False),
-        Binding("cyrillic_er", "col_left", "Назад", show=False),
-        Binding("cyrillic_de", "col_right", "Внутрь", show=False),
-        Binding("cyrillic_o", "move_down", "Вниз", show=False),
-        Binding("cyrillic_el", "move_up", "Вверх", show=False),
-        Binding("cyrillic_shorti", "quit", "Выход", show=False),
+        Binding("р", "col_left", "Назад", show=False),
+        Binding("д", "col_right", "Внутрь", show=False),
+        Binding("о", "move_down", "Вниз", show=False),
+        Binding("л", "move_up", "Вверх", show=False),
+        Binding("й", "quit", "Выход", show=False),
     ]
 
     def __init__(self, start_cat="visual"):
