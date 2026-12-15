@@ -1,3 +1,4 @@
+from textual.binding import Binding
 #!/usr/bin/env python3
 import argparse, asyncio, sys, json, os, re, shutil, subprocess, tomllib
 from textual.app import App, ComposeResult
