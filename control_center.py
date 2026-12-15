@@ -404,13 +404,13 @@ class ControlCenter(App):
         yield Header(show_clock=True)
         with Horizontal(id="cols"):
             with Vertical(id="col_cats", classes="col"):
-                yield Static(self.tr("[ РАЗДЕЛЫ ]"), markup=False, classes="col-title")
+                yield Static(self.tr("[ РАЗДЕЛЫ ]"), id="hdr_cats", markup=False, classes="col-title")
                 yield ListView(*[ListItem(Label(self.tr(lbl)), id=f"cat_{cid}") for cid, lbl in CATEGORIES], id="lv_cats")
             with Vertical(id="col_items", classes="col"):
-                yield Static(self.tr("[ ПАРАМЕТРЫ ]"), markup=False, classes="col-title")
+                yield Static(self.tr("[ ПАРАМЕТРЫ ]"), id="hdr_items", markup=False, classes="col-title")
                 yield ListView(id="lv_items")
             with Vertical(id="col_edit", classes="col"):
-                yield Static(self.tr("[ ИНСПЕКТОР ]"), markup=False, classes="col-title")
+                yield Static(self.tr("[ ИНСПЕКТОР ]"), id="hdr_insp", markup=False, classes="col-title")
                 yield VerticalScroll(id="inspector_body")
         yield Footer()
 
@@ -1068,14 +1068,24 @@ class ControlCenter(App):
             val = bid[9:]
             self.cfg["system"]["lang"] = val
             self.write_and_apply(self.loc(f"Language set: {val} / Язык установлен: {val}"))
+            self.query_one("#hdr_cats", Static).update(self.tr("[ РАЗДЕЛЫ ]"))
+            self.query_one("#hdr_items", Static).update(self.tr("[ ПАРАМЕТРЫ ]"))
+            self.query_one("#hdr_insp", Static).update(self.tr("[ ИНСПЕКТОР ]"))
             lv_c = self.query_one("#lv_cats", ListView)
-            old_idx = lv_c.index or 0
             await lv_c.clear()
             for cid, lbl in CATEGORIES:
                 await lv_c.append(ListItem(Label(self.tr(lbl)), id=f"cat_{cid}"))
-            lv_c.index = old_idx
+            lv_c.index = 3
             await self.populate_items("system")
             await self.render_inspector("lang")
+            is_en = (detect_lang(self.cfg.get("system", {})) == "en")
+            f_map = {"h": "Back" if is_en else "Назад", "l": "Enter" if is_en else "Внутрь", "j": "Down" if is_en else "Вниз", "k": "Up" if is_en else "Вверх", "q": "Quit" if is_en else "Выход"}
+            for target_b in (self._bindings, getattr(self.screen, "_bindings", None)):
+                if target_b:
+                    for bk, bl in f_map.items():
+                        if bk in target_b.key_to_bindings:
+                            target_b.key_to_bindings[bk] = [b._replace(description=bl) for b in target_b.key_to_bindings[bk]]
+            self.refresh_bindings()
         elif bid == "act_upd_check":
             loc = subprocess.run(["git", "-C", DOTS, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
             rem_raw = subprocess.run(["git", "-C", DOTS, "ls-remote", "origin", "HEAD"], capture_output=True, text=True).stdout.strip()
