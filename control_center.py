@@ -494,11 +494,11 @@ class ControlCenter(App):
             box.mount(Static(f"[bold]{bin_name}[/] — {desc}"))
             if is_inst:
                 box.mount(Static(self.loc("Status: Installed / Статус: Установлено")))
-                box.mount(Button(f"Launch / Запустить {bin_name}"), id=f"act_apprun_{app_key}"))
-                box.mount(Button(f"[ Uninstall / Удалить {bin_name} ]"), id=f"act_apprm_{app_key}"))
+                box.mount(Button(self.loc(f"Launch / Запустить {bin_name}"), id=f"act_apprun_{app_key}"))
+                box.mount(Button(self.loc(f"[ Uninstall / Удалить {bin_name} ]"), id=f"act_apprm_{app_key}"))
             else:
                 box.mount(Static(self.loc("Status: Not installed / Статус: Не установлено")))
-                box.mount(Button(f"Install / Установить {bin_name}"), id=f"act_appinst_{app_key}"))
+                box.mount(Button(self.loc(f"Install / Установить {bin_name}"), id=f"act_appinst_{app_key}"))
         elif item_id == "font":
             cur_f = s.get("font", "JetBrainsMono Nerd Font")
             box.mount(Static(f"Active font / Текущий шрифт: {cur_f}"))
