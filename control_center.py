@@ -38,6 +38,68 @@ PRESETS = {
     }
 }
 
+def detect_lang(cfg_sys: dict) -> str:
+    forced = cfg_sys.get("lang", "auto")
+    if forced in ("ru", "en"):
+        return forced
+    env_lang = os.environ.get("LC_ALL") or os.environ.get("LANG") or "en"
+    return "ru" if env_lang.lower().startswith("ru") else "en"
+
+EN_MAP = {
+    "[ РАЗДЕЛЫ ]": "[ SECTIONS ]",
+    "[ ПАРАМЕТРЫ ]": "[ PARAMETERS ]",
+    "[ ИНСПЕКТОР ]": "[ INSPECTOR ]",
+    "1. Визуал и Темы": "1. Visuals & Themes",
+    "2. Дисплеи": "2. Displays",
+    "3. Устройства": "3. Devices",
+    "4. Система": "4. System",
+    "5. Правила окон": "5. Window Rules",
+    "6. Горячие клавиши": "6. Keybindings",
+    "7. Приложения и Модули": "7. Apps & Modules",
+    "Готовые темы (Пресеты)": "Theme Presets",
+    "Цвет текста (fg)": "Text Color (fg)",
+    "Яркий акцент (fg_bright)": "Bright Accent (fg_bright)",
+    "Цвет рамок (border)": "Border Color (border)",
+    "Основной фон (bg)": "Background Color (bg)",
+    "Фон выделения (hover)": "Selection Highlight (hover)",
+    "Прозрачность окон": "Window Opacity",
+    "Анимации окон Niri": "Niri Animations",
+    "Отступы окон (gaps)": "Window Gaps",
+    "Ширина окна по умолч.": "Default Column Width",
+    "Рамка активного окна": "Focus Ring Width",
+    "Скругление углов окон": "Window Corner Radius",
+    "Тени окон (shadow)": "Window Shadows (shadow)",
+    "Фокус за мышью": "Focus Follows Mouse",
+    "Шрифт интерфейса": "Interface Font",
+    "Конструктор Waybar": "Waybar Module Builder",
+    "Обзор мониторов": "Monitors Overview",
+    "Настроить DP-2": "Configure DP-2",
+    "Настроить HDMI-A-3": "Configure HDMI-A-3",
+    "Скорость мыши (accel)": "Mouse Speed (accel)",
+    "Инверсия прокрутки": "Natural Scrolling",
+    "Переключение раскладки": "Keyboard Layout Toggle",
+    "Микшер звука (wiremix)": "Audio Mixer (wiremix)",
+    "Сеть и Wi-Fi (wlctl)": "Network & Wi-Fi (wlctl)",
+    "Bluetooth (bluetui)": "Bluetooth (bluetui)",
+    "USB и Накопители": "USB & Storage",
+    "Обои рабочего стола": "Desktop Wallpaper",
+    "Автоблокировка экрана": "Auto-Lock Idle Timer",
+    "Профиль питания": "Power Profile",
+    "Город погоды": "Weather Location",
+    "Язык интерфейса (RU / EN)": "Interface Language (RU / EN)",
+    "Монитор ресурсов (sysdash)": "Resource Monitor (sysdash)",
+    "Бэкап в Git (dotfiles)": "Git Backup (dotfiles)",
+    "Обновление райса (GitHub)": "Check for Updates (GitHub)",
+    "Заблокировать сейчас": "Lock Screen Now",
+    "Погода и карты (linecast)": "Weather & Radar (linecast)",
+    "Погода в tooltip (SkyCast)": "Tooltip Weather (SkyCast)",
+    "TUI-календарь (calinator)": "TUI Calendar (calinator)",
+    "Деинсталлятор (veet)": "App Uninstaller (veet)",
+    "Аудиоплеер (kew)": "Music Player (kew)",
+    "Инспектор USB (usbtree)": "USB Inspector (usbtree)",
+    "Магазин TUI (tuistore)": "TUI App Store (tuistore)",
+}
+
 CATEGORIES = [
     ("visual", "1. Визуал и Темы"),
     ("displays", "2. Дисплеи"),
