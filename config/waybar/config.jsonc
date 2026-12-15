@@ -19,7 +19,7 @@
   "custom/weather": {
     "exec": "~/.config/waybar/weather.sh",
     "interval": 1800,
-    "on-click": "kitty --class tui-popup -e ~/.config/waybar/weather.sh --popup",
+    "on-click": "kitty --class tui-wide -e ~/.config/waybar/weather.sh --popup",
     "return-type": "json",
     "tooltip": true
   },

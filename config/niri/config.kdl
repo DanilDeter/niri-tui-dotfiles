@@ -292,3 +292,10 @@ binds {
 // --- 06. DYNAMIC OVERRIDES (Managed by YaziControlCenter) ---
 
 include "rice-overrides.kdl"
+
+window-rule {
+    match app-id="^tui-wide$"
+    open-floating true
+    default-column-width { fixed 1150; }
+    default-window-height { fixed 720; }
+}

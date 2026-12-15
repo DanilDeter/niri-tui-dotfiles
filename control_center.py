@@ -892,7 +892,8 @@ class ControlCenter(App):
                 "usbtree": "usbtree",
                 "tuistore": "tuistore",
             }
-            subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "bash", "-c", f"export PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; {run_map[app_key]}"])
+            w_cls = "tui-wide" if app_key in ("tuistore", "usbtree", "veet", "linecast") else "tui-popup"
+            subprocess.Popen(["kitty", "--class", w_cls, "-e", "bash", "-c", f"export PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; {run_map[app_key]}"])
         elif bid.startswith("act_appinst_"):
             app_key = bid[12:]
             gh = "https://github.com"
