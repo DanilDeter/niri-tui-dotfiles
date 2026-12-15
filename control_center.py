@@ -1,3 +1,4 @@
+from dataclasses import replace
 #!/usr/bin/env python3
 from textual.binding import Binding
 import argparse, asyncio, sys, json, os, re, shutil, subprocess, tomllib
@@ -1084,7 +1085,7 @@ class ControlCenter(App):
                 if target_b:
                     for bk, bl in f_map.items():
                         if bk in target_b.key_to_bindings:
-                            target_b.key_to_bindings[bk] = [b._replace(description=bl) for b in target_b.key_to_bindings[bk]]
+                            target_b.key_to_bindings[bk] = [replace(b, description=bl) for b in target_b.key_to_bindings[bk]]
             self.refresh_bindings()
         elif bid == "act_upd_check":
             loc = subprocess.run(["git", "-C", DOTS, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
