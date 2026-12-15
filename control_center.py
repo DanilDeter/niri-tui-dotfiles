@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from dataclasses import replace
 from textual.binding import Binding
+from os_pkg import detect_os_family, pkg_install_cmd, pkg_remove_cmd
 import argparse, asyncio, sys, json, os, re, shutil, subprocess, tomllib
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
@@ -1027,7 +1028,7 @@ class ControlCenter(App):
             }
             proc = await asyncio.create_subprocess_exec(
                 "kitty", "--class", "tui-popup", "-e", "bash", "-c",
-                f"export PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; {rm_map[app_key]}; echo 'Removed!'; read -n 1 -s -r -p 'Press any key...'"
+                f"export PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; {pkg_remove_cmd(app_key)}; echo 'Removed!'; read -n 1 -s -r -p 'Press any key...'"
             )
             await proc.wait()
             await self.render_inspector(f"app_{app_key}")
@@ -1197,7 +1198,7 @@ class ControlCenter(App):
             self.run_pkg_task("sudo systemctl enable --now bluetooth; read -n 1")
         elif bid.startswith("act_inst_"):
             pkg = bid[9:]
-            self.run_pkg_task(f"sudo pacman -S --needed {pkg}; echo 'Готово!'; read -n 1")
+            self.run_pkg_task(f"{pkg_install_cmd(pkg)}; echo 'Готово!'; read -n 1")
         elif bid.startswith("act_rm_"):
             pkg = bid[7:]
             self.run_pkg_task(f"sudo pacman -Rns {pkg}; echo 'Удалено!'; read -n 1")
@@ -1281,7 +1282,7 @@ class ControlCenter(App):
             subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "wiremix", "-v", "output"])
         elif bid == "act_aur_wlctl":
             self.query_one("#st_msg", Static).update("Installing wlctl via yay/paru...")
-            cmd = "if command -v yay >/dev/null; then yay -S --needed wlctl-bin || yay -S --needed wlctl-bin; elif command -v paru >/dev/null; then paru -S --needed wlctl-bin || yay -S --needed wlctl-bin; elif command -v cargo >/dev/null; then cargo install wlctl; else echo 'Установите yay или paru'; read -n 1 -s -r; fi"
+            cmd = "if command -v yay >/dev/null; then {pkg_install_cmd('wlctl')} || {pkg_install_cmd('wlctl')}; elif command -v paru >/dev/null; then paru -S --needed wlctl-bin || {pkg_install_cmd('wlctl')}; elif command -v cargo >/dev/null; then cargo install wlctl; else echo 'Установите yay или paru'; read -n 1 -s -r; fi"
             proc = await asyncio.create_subprocess_exec("kitty", "--class", "tui-popup", "-e", "bash", "-c", cmd)
             await proc.wait()
             if shutil.which("wlctl"):
