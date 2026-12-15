@@ -1067,7 +1067,15 @@ class ControlCenter(App):
         elif bid.startswith("act_lang_"):
             val = bid[9:]
             self.cfg["system"]["lang"] = val
-            self.write_and_apply(f"Language: {val} (Reopen ControlCenter / Переоткройте окно)")
+            self.write_and_apply(self.loc(f"Language set: {val} / Язык установлен: {val}"))
+            lv_c = self.query_one("#lv_cats", ListView)
+            old_idx = lv_c.index or 0
+            await lv_c.clear()
+            for cid, lbl in CATEGORIES:
+                await lv_c.append(ListItem(Label(self.tr(lbl)), id=f"cat_{cid}"))
+            lv_c.index = old_idx
+            await self.populate_items("system")
+            await self.render_inspector("lang")
         elif bid == "act_upd_check":
             loc = subprocess.run(["git", "-C", DOTS, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
             rem_raw = subprocess.run(["git", "-C", DOTS, "ls-remote", "origin", "HEAD"], capture_output=True, text=True).stdout.strip()
