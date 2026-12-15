@@ -11,7 +11,7 @@ danger_bg = "#2a0f0f"
 newt      = "green"
 
 [system]
-font              = "JetBrainsMono Nerd Font"
+font              = "Terminess Nerd Font"
 city              = "Yekaterinburg"
 opacity           = "ed"
 calinator_theme   = "match-omarchy"

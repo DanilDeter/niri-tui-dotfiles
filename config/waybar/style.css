@@ -1,5 +1,5 @@
 * {
-  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-family: "Terminess Nerd Font", monospace;
   font-size: 12px;
   font-weight: bold;
   border-radius: 0px;
@@ -80,4 +80,12 @@ tooltip {
 
 tooltip label {
   color: #7fdf7f;
+}
+
+
+tooltip, tooltip label {
+  background-color: #0a0f0a;
+  border: 1px solid #2d5f2d;
+  color: #7fdf7f;
+  font-family: "Terminess Nerd Font", monospace;
 }

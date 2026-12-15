@@ -165,7 +165,8 @@ body {
 
 /* RICE_PALETTE_START */
 :root {
-  --font: "JetBrainsMono Nerd Font", monospace !important;
+  --font: "Terminess Nerd Font", monospace !important;
+  --code-font: "Terminess Nerd Font", monospace !important;
   --accent-1: #a5f0a5 !important;
   --accent-2: #7fdf7f !important;
   --accent-3: #7fdf7f !important;

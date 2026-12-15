@@ -16,14 +16,24 @@ A minimalist, keyboard-driven TUI rice for **Arch Linux** powered by the **Niri*
 
 ## Key Features
 
-* **Unified Theme Engine (`theme.toml` + `apply.py`)**: A single color palette dynamically styles Niri, Waybar, Kitty, Yazi, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), the `Ly` display manager, Fish (`Tide`), and `asciieye` live wallpapers.
+* **Unified Theme Engine (`theme.toml` + `apply.py`)**: A single color palette dynamically styles Niri, Waybar, Kitty, Yazi, Fuzzel, Mako, GTKLOCK, Vim/Neovim, Qt5/Qt6, Firefox (`textfox`), Vesktop (`system24`), the `Ly` display manager, Fish (`Tide`), `lsd`, and `asciieye` live wallpapers.
 * **ControlCenter (`Mod+I`)**: A 3-column Miller-style configuration hub navigated with arrow keys (`← / ↓ / ↑ / →`) or `h / j / k / l`:
-  * **Visuals & Themes**: Built-in presets (*Matrix Phosphor*, *Amber CRT*, *Cyber Cyan*, *Monochrome Paper*), per-token HEX color customization with the ability to **save and manage custom themes**, window opacity, animations, layout `gaps`, default column width, focus-ring thickness, and a live interactive **Waybar Module Builder** (`Shift + ←/→` or `Shift + H/L`).
+  * **Visuals & Themes**: Built-in presets (*Matrix Phosphor*, *Amber CRT*, *Cyber Cyan*, *Monochrome Paper*), per-token HEX color customization with the ability to **save and manage custom themes**, window opacity, animations, layout `gaps`, default column width, focus-ring thickness, **1-click Nerd Font manager** (`JetBrainsMono`, `Terminess`, `BigBlueTerm437`), and a live interactive **Waybar Module Builder** (`Shift + ←/→` or `Shift + H/L`).
   * **Displays**: Monitor overview and configuration for resolution, refresh rate, scale, and layout coordinates.
-  * **Devices**: Mouse acceleration speed, natural scrolling, XKB layout switching, `wiremix` audio mixer, `nmtui` networking, and modular `bluetui` Bluetooth.
-  * **System**: Wallpaper mode and central logo switcher (`asciieye` / custom images via `swww` / solid background), auto-lock idle timer, power profiles, weather location, `sysdash` resource monitor, and one-click Git backup.
+  * **Devices**: Mouse acceleration speed, natural scrolling, XKB layout switching, `wiremix` audio mixer, `nmtui` networking, modular `bluetui` Bluetooth, and **1-click USB storage mounter/ejector** (`udiskie` + `Yazi`).
+  * **System**: Wallpaper mode and central logo switcher (`asciieye` / custom images via `swww` / solid background), auto-lock idle timer, power profiles, weather location, `sysdash` resource monitor, automatic **RU / EN interface localization**, one-click Git backup, and **safe GitHub self-updater** (preserves user themes & monitor overrides).
   * **Window Rules & Keybinds Editors (`Mod+/`)**: Inspect, create, and edit Niri window rules and keybindings directly from the TUI.
 * **Zero Bloatware Modularity**: Optional tools (`bluetui`, `swww`, `power-profiles-daemon`, `asciieye`) can be installed or removed on demand in one click.
+
+## Supported OS & Shells
+
+| Component | Support Level | Details |
+| :--- | :--- | :--- |
+| **Arch Linux** *(EndeavourOS, CachyOS)* | **Full (Out of the Box)** | Automatic setup via `pacman` + AUR (`yay` / `paru`) |
+| **Fedora / Debian / Ubuntu** | **Supported** | Auto-detected in `install.sh` (`dnf` / `apt`) + unified `apply.py` |
+| **Fish (`Tide`)** | **Full Palette Sync** | Lean prompt style + 24-bit `LS_COLORS` |
+| **Zsh (`Oh My Zsh` + `Powerlevel10k`)** | **Full Palette Sync** | Auto-generated `rice-env.sh` + Lean P10k theme |
+| **Bash / Brush** | **Supported** | Automatic `LS_COLORS` & environment integration |
 
 ## Quick Installation
 

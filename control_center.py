@@ -60,6 +60,7 @@ STATIC_ITEMS = {
         ("lay_gaps", "Отступы окон (gaps)"),
         ("lay_width", "Ширина окна по умолч."),
         ("lay_ring", "Рамка активного окна"),
+        ("font", "Шрифт интерфейса"),
         ("wb_modules", "Конструктор Waybar"),
     ],
     "displays": [
@@ -74,14 +75,17 @@ STATIC_ITEMS = {
         ("tui_audio", "Микшер звука (wiremix)"),
         ("tui_net", "Сеть и Wi-Fi (nmtui)"),
         ("tui_bt", "Bluetooth (bluetui)"),
+        ("usb", "USB и Накопители"),
     ],
     "system": [
         ("wallpaper", "Обои рабочего стола"),
         ("autolock", "Автоблокировка экрана"),
         ("power_prof", "Профиль питания"),
         ("city", "Город погоды"),
+        ("lang", "Язык интерфейса (RU / EN)"),
         ("tui_dash", "Монитор ресурсов (sysdash)"),
         ("git_backup", "Бэкап в Git (dotfiles)"),
+        ("updater", "Обновление райса (GitHub)"),
         ("lock_now", "Заблокировать сейчас"),
     ]
 }
@@ -435,7 +439,38 @@ class ControlCenter(App):
         s = self.cfg.get("system", {})
         lay = self.cfg.get("niri", {}).get("layout", {})
 
-        if item_id == "presets":
+        if item_id == "font":
+            cur_f = s.get("font", "JetBrainsMono Nerd Font")
+            box.mount(Static(f"Active font / Текущий шрифт: {cur_f}"))
+            box.mount(Button("Refresh font list / Обновить список", id="act_font_refresh"))
+            box.mount(Static("Recommended Nerd Fonts (1-click install / apply):"))
+            fonts = [
+                ("JetBrainsMono Nerd Font", "ttf-jetbrains-mono-nerd", "Crisp coding standard, Cyrillic OK"),
+                ("Terminess Nerd Font", "ttf-terminus-nerd", "Classic UNIX pixel bitmap, Cyrillic OK"),
+                ("BigBlueTerm437 Nerd Font", "ttf-bigblueterminal-nerd", "Retro IBM/DOS terminal, Latin only"),
+            ]
+            installed_out = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True).stdout
+            for fname, pkg, desc in fonts:
+                is_inst = fname.split()[0].lower() in installed_out.lower()
+                if is_inst:
+                    box.mount(Button(f"Apply: {fname} ({desc})", id=f"act_setfont_{pkg}"))
+                else:
+                    box.mount(Button(f"Install & Apply: {fname} [{pkg}]", id=f"act_instfont_{pkg}"))
+            box.mount(Static("Or enter any installed Nerd Font name:"))
+            box.mount(Input(value=cur_f, placeholder="Font family name", id="inp_font"))
+            box.mount(Button("Apply custom font", id="act_font"))
+        elif item_id == "lang":
+            cur_l = s.get("lang", "auto")
+            box.mount(Static(f"Interface language / Язык (current: {cur_l}):"))
+            box.mount(Button("Auto (System LANG)", id="act_lang_auto"))
+            box.mount(Button("Русский (RU)", id="act_lang_ru"))
+            box.mount(Button("English (EN)", id="act_lang_en"))
+        elif item_id == "updater":
+            cur_rev = subprocess.run(["git", "-C", DOTS, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown"
+            box.mount(Static(f"Installed commit / Текущая версия: {cur_rev}"))
+            box.mount(Button("Check for updates / Проверить обновления", id="act_upd_check"))
+            box.mount(Button("Update now (Safe pull + apply)", id="act_upd_run"))
+        elif item_id == "presets":
             all_p = get_all_presets()
             box.mount(Static("Выберите тему (встроенные и ваши):"))
             for name in all_p:
@@ -561,6 +596,42 @@ class ControlCenter(App):
         elif item_id == "tui_net":
             box.mount(Static("Управление Wi-Fi и Ethernet:"))
             box.mount(Button("Открыть сеть (nmtui)", id="act_run_net"))
+        elif item_id == "usb":
+            box.mount(Static("Подключённые USB-накопители и разделы:"))
+            box.mount(Button("Обновить список дисков", id="act_usb_refresh"))
+            if shutil.which("usbtree"):
+                box.mount(Button("Инспектор дерева USB (usbtree)", id="act_open_usbtree"))
+            else:
+                box.mount(Button("Установить usbtree (AUR / Cargo)", id="act_inst_usbtree"))
+            try:
+                raw = subprocess.check_output(["lsblk", "-J", "-o", "NAME,LABEL,SIZE,MOUNTPOINT,TRAN,RM,TYPE"], text=True)
+                devs = json.loads(raw).get("blockdevices", [])
+                found = False
+                def scan_devs(nodes, parent_usb=False):
+                    nonlocal found
+                    for d in nodes:
+                        is_usb = parent_usb or (d.get("tran") == "usb") or (d.get("rm") in (True, 1, "1"))
+                        if is_usb and d.get("type") == "part":
+                            found = True
+                            name = d["name"]
+                            lbl = d.get("label") or "Без метки"
+                            sz = d.get("size") or "?"
+                            mp = d.get("mountpoint")
+                            status = f"Смонтирован: {mp}" if mp else "Не смонтирован"
+                            box.mount(Static(f"\n[bold]/dev/{name}[/] ({lbl}, {sz}) — {status}"))
+                            if mp:
+                                box.mount(Button(f"Открыть /dev/{name} в Yazi", id=f"act_usb_open_{name}"))
+                                box.mount(Button(f"Безопасно извлечь /dev/{name}", id=f"act_usb_eject_{name}"))
+                            else:
+                                box.mount(Button(f"Смонтировать и открыть /dev/{name}", id=f"act_usb_mount_{name}"))
+                        if "children" in d:
+                            scan_devs(d["children"], is_usb)
+                scan_devs(devs)
+                if not found:
+                    box.mount(Static("Внешние USB-накопители не обнаружены."))
+            except Exception as e:
+                box.mount(Static(f"Ошибка чтения дисков: {e}"))
+
         elif item_id == "tui_bt":
             has_hw = os.path.isdir("/sys/class/bluetooth") and len(os.listdir("/sys/class/bluetooth")) > 0
             if not has_hw:
@@ -728,7 +799,65 @@ class ControlCenter(App):
         rules = n.setdefault("rules", {})
         binds = n.setdefault("binds", {})
 
-        if bid.startswith("act_preset_"):
+        if bid.startswith("act_setfont_"):
+            pkg = bid[12:]
+            fmap = {
+                "ttf-jetbrains-mono-nerd": "JetBrainsMono Nerd Font",
+                "ttf-terminus-nerd": "Terminess Nerd Font",
+                "ttf-bigblueterminal-nerd": "BigBlueTerm437 Nerd Font",
+            }
+            fname = fmap.get(pkg, "JetBrainsMono Nerd Font")
+            self.cfg["system"]["font"] = fname
+            self.write_and_apply(f"Font applied: {fname}")
+        elif bid == "act_font_refresh":
+            await self.render_inspector("font")
+        elif bid.startswith("act_instfont_"):
+            pkg = bid[13:]
+            fmap = {
+                "ttf-jetbrains-mono-nerd": "JetBrainsMono Nerd Font",
+                "ttf-terminus-nerd": "Terminess Nerd Font",
+                "ttf-bigblueterminal-nerd": "BigBlueTerm437 Nerd Font",
+            }
+            fname = fmap.get(pkg, "JetBrainsMono Nerd Font")
+            self.query_one("#st_msg", Static).update(f"Installing {pkg}...")
+            proc = await asyncio.create_subprocess_exec(
+                "kitty", "--class", "tui-popup", "-e", "sudo", "pacman", "-S", "--needed", pkg
+            )
+            await proc.wait()
+            subprocess.run(["fc-cache", "-f"], stderr=subprocess.DEVNULL)
+            installed_out = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True).stdout
+            if fname.split()[0].lower() in installed_out.lower():
+                self.cfg["system"]["font"] = fname
+                self.write_and_apply(f"Installed & applied: {fname}")
+            else:
+                self.query_one("#st_msg", Static).update(f"[ERR] Installation cancelled or failed: {pkg}")
+            await self.render_inspector("font")
+        elif bid.startswith("act_lang_"):
+            val = bid[9:]
+            self.cfg["system"]["lang"] = val
+            self.write_and_apply(f"Language: {val} (Reopen ControlCenter / Переоткройте окно)")
+        elif bid == "act_upd_check":
+            loc = subprocess.run(["git", "-C", DOTS, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            rem_raw = subprocess.run(["git", "-C", DOTS, "ls-remote", "origin", "HEAD"], capture_output=True, text=True).stdout.strip()
+            rem = rem_raw.split()[0] if rem_raw else ""
+            if not rem:
+                self.query_one("#st_msg", Static).update("[ERR] No internet or remote origin")
+            elif loc == rem:
+                self.query_one("#st_msg", Static).update("[OK] You are on the latest version!")
+            else:
+                self.query_one("#st_msg", Static).update(f"[NEW] Update available ({rem[:7]})! Click Update now.")
+        elif bid == "act_upd_run":
+            cmd = (
+                f"cd '{DOTS}' && "
+                "cp -f theme.toml /tmp/theme.toml.user && "
+                "git checkout -- theme.toml 2>/dev/null || true; "
+                "git pull --rebase origin main && "
+                "mv -f /tmp/theme.toml.user theme.toml && "
+                "python3 apply.py && "
+                "echo '[OK] Updated! Reopen ControlCenter (Mod+I).' ; read -n 1 -s -r -p 'Press any key...'"
+            )
+            subprocess.Popen(["niri", "msg", "action", "spawn", "--", "kitty", "--class", "tui-popup", "-e", "bash", "-c", cmd])
+        elif bid.startswith("act_preset_"):
             name = bid[11:].replace("_", " ")
             pr = get_all_presets()[name]
             self.cfg["palette"].update({k: v for k, v in pr.items() if k != "calinator"})
@@ -904,6 +1033,36 @@ class ControlCenter(App):
             c = self.cfg.get("palette", {}).get("newt", "green")
             nc = f"root={c},black;window={c},black;border=black,black;shadow=black,black;title={c},black;button={c},black;actbutton=black,{c};listbox={c},black;actlistbox=black,{c};actsellistbox=black,{c};textbox={c},black;acttextbox={c},black;entry={c},black;label={c},black;checkbox={c},black;actcheckbox=black,{c}"
             subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "env", f"NEWT_COLORS={nc}", "nmtui-connect"])
+        elif bid == "act_open_usbtree":
+            subprocess.Popen(["niri", "msg", "action", "spawn", "--", "kitty", "--class", "tui-popup", "-e", "usbtree"])
+        elif bid == "act_inst_usbtree":
+            cmd = "if command -v yay >/dev/null; then yay -S --needed usbtree || yay -S --needed usbtree-bin; elif command -v paru >/dev/null; then paru -S --needed usbtree || paru -S --needed usbtree-bin; elif command -v cargo >/dev/null; then cargo install --git https://github.com; else echo 'Установите yay/paru или cargo'; fi; read -n 1 -s -r -p 'Готово. Нажмите любую клавишу...'"
+            subprocess.Popen(["niri", "msg", "action", "spawn", "--", "kitty", "--class", "tui-popup", "-e", "bash", "-c", cmd])
+        elif bid == "act_usb_refresh":
+            await self.render_inspector("usb")
+        elif bid.startswith("act_usb_mount_") or bid.startswith("act_usb_open_"):
+            dev = bid.split("_")[-1]
+            res = subprocess.run(["udisksctl", "mount", "-b", f"/dev/{dev}"], capture_output=True, text=True)
+            mp = None
+            raw = subprocess.check_output(["lsblk", "-J", "-o", "NAME,MOUNTPOINT"], text=True)
+            for d in json.loads(raw).get("blockdevices", []):
+                for c in d.get("children", [d]):
+                    if c.get("name") == dev and c.get("mountpoint"):
+                        mp = c["mountpoint"]
+            if mp:
+                subprocess.Popen(["niri", "msg", "action", "spawn", "--", "kitty", "-e", "yazi", mp])
+                await self.render_inspector("usb")
+                self.query_one("#st_msg", Static).update(f"[OK] Открыто: {mp}")
+            else:
+                self.query_one("#st_msg", Static).update(f"[ERR] {res.stderr.strip() or 'Не удалось смонтировать'}")
+        elif bid.startswith("act_usb_eject_"):
+            dev = bid.split("_")[-1]
+            subprocess.run(["udisksctl", "unmount", "-b", f"/dev/{dev}"], stderr=subprocess.DEVNULL)
+            disk = dev.rstrip("0123456789")
+            subprocess.run(["udisksctl", "power-off", "-b", f"/dev/{disk}"], stderr=subprocess.DEVNULL)
+            await self.render_inspector("usb")
+            self.query_one("#st_msg", Static).update(f"[OK] Устройство /dev/{dev} безопасно извлечено!")
+
         elif bid == "act_run_bt":
             subprocess.Popen(["kitty", "--class", "tui-popup", "-e", "bluetui"])
         elif bid == "act_run_dash":

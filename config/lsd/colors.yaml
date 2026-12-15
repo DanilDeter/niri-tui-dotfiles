@@ -1,0 +1,21 @@
+user: "#5fbf5f"
+group: "#2d5f2d"
+permission:
+  read: "#7fdf7f"
+  write: "#a5f0a5"
+  exec: "#ff4d4d"
+  exec-sticky: "#a5f0a5"
+  no-access: "#2d5f2d"
+date:
+  hour-old: "#a5f0a5"
+  day-old: "#7fdf7f"
+  older: "#5fbf5f"
+size:
+  none: "#2d5f2d"
+  small: "#5fbf5f"
+  medium: "#7fdf7f"
+  large: "#a5f0a5"
+links:
+  valid: "#a5f0a5"
+  invalid: "#ff4d4d"
+tree-edge: "#2d5f2d"

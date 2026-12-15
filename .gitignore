@@ -3,3 +3,5 @@ __pycache__/
 *.bak
 .DS_Store
 .current_palette.json
+custom_themes.json
+config/niri/rice-overrides.kdl
