@@ -397,13 +397,13 @@ class ControlCenter(App):
         yield Header(show_clock=True)
         with Horizontal(id="cols"):
             with Vertical(id="col_cats", classes="col"):
-                yield Static(self.tr("[ РАЗДЕЛЫ ]"), classes="col-title")
+                yield Static(self.tr("[ РАЗДЕЛЫ ]"), markup=False, classes="col-title")
                 yield ListView(*[ListItem(Label(self.tr(lbl)), id=f"cat_{cid}") for cid, lbl in CATEGORIES], id="lv_cats")
             with Vertical(id="col_items", classes="col"):
-                yield Static(self.tr("[ ПАРАМЕТРЫ ]"), classes="col-title")
+                yield Static(self.tr("[ ПАРАМЕТРЫ ]"), markup=False, classes="col-title")
                 yield ListView(id="lv_items")
             with Vertical(id="col_edit", classes="col"):
-                yield Static(self.tr("[ ИНСПЕКТОР ]"), classes="col-title")
+                yield Static(self.tr("[ ИНСПЕКТОР ]"), markup=False, classes="col-title")
                 yield VerticalScroll(id="inspector_body")
         yield Footer()
 
