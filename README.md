@@ -1,8 +1,8 @@
 **English** | [Русский](README.ru.md)
 
-# Niri TUI Rice (Arch Linux)
+# Niri TUI Rice
 
-A minimalist, keyboard-driven TUI rice for **Arch Linux** powered by the **Niri** compositor, featuring a unified theme engine and a custom 3-column ControlCenter.
+A minimalist, keyboard-driven TUI rice for **Linux** (**Arch**, **Fedora**, **Debian / Ubuntu**) powered by the **Niri** compositor, featuring a unified theme engine and a custom 3-column ControlCenter.
 
 ## Screenshots
 
