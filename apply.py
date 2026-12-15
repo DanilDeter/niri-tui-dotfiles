@@ -185,25 +185,18 @@ selection_foreground {p['fg_bright']}
 
 color0  {p['bg']}
 color8  {p['border']}
-
 color1  {p['danger']}
 color9  {p['danger']}
-
 color2  {p['fg']}
 color10 {p['fg_bright']}
-
-color3  {p['fg']}
+color3  {p['fg_bright']}
 color11 {p['fg_bright']}
-
 color4  {p['fg_dim']}
 color12 {p['fg']}
-
-color5  {p['fg_dim']}
+color5  {p['fg']}
 color13 {p['fg_bright']}
-
-color6  {p['fg']}
+color6  {p['fg_bright']}
 color14 {p['fg_bright']}
-
 color7  {p['fg']}
 color15 {p['fg_bright']}
 """)

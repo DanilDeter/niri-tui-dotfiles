@@ -481,13 +481,13 @@ class ControlCenter(App):
         elif item_id.startswith("app_"):
             app_key = item_id[4:]
             apps_meta = {
-                "linecast": ("linecast", "Interactive weather, radar, moon & sky (on WTHR click)"),
-                "skycast": ("SkyCast", "Fastfetch-style weather card (on WTHR hover)"),
-                "calinator": ("calinator", "Minimalist TUI calendar (middle-click clock)"),
-                "veet": ("veet", "Smart package & residual config uninstaller"),
-                "kew": ("kew", "Minimalist terminal music player"),
-                "usbtree": ("usbtree", "USB bus topology & power inspector"),
-                "tuistore": ("tuistore", "Curated store of 800+ TUI applications"),
+                "linecast": ("linecast", "[Theme Sync] Interactive weather, radar, moon & sky (on WTHR click)"),
+                "skycast": ("SkyCast", "[Theme Sync] Fastfetch-style weather card (on WTHR hover)"),
+                "calinator": ("calinator", "[Theme Sync] Minimalist TUI calendar (middle-click clock)"),
+                "veet": ("veet", "[Fixed RGB] Smart package & residual config uninstaller"),
+                "kew": ("kew", "[Theme Sync] Minimalist terminal music player"),
+                "usbtree": ("usbtree", "[Fixed RGB] USB bus topology & power inspector"),
+                "tuistore": ("tuistore", "[Fixed RGB] Curated store of 800+ TUI applications"),
             }
             bin_name, desc = apps_meta[app_key]
             is_inst = bool(find_bin(bin_name))
