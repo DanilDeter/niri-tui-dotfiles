@@ -1076,6 +1076,7 @@ class ControlCenter(App):
             for idx_c, (cid, lbl) in enumerate(CATEGORIES):
                 if idx_c < len(lv_c.children):
                     lv_c.children[idx_c].query_one(Label).update(self.tr(lbl))
+            self.cur_cat = ""
             await self.populate_items("system")
             is_en = (detect_lang(self.cfg.get("system", {})) == "en")
             f_map = {"h": "Back" if is_en else "Назад", "l": "Enter" if is_en else "Внутрь", "j": "Down" if is_en else "Вниз", "k": "Up" if is_en else "Вверх", "q": "Quit" if is_en else "Выход"}
