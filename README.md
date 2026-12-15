@@ -30,7 +30,7 @@ A minimalist, keyboard-driven TUI rice for **Arch Linux** powered by the **Niri*
 | Component | Support Level | Details |
 | :--- | :--- | :--- |
 | **Arch Linux** *(EndeavourOS, CachyOS)* | **Full (Out of the Box)** | Automatic setup via `pacman` + AUR (`yay` / `paru`) |
-| **Fedora / Debian / Ubuntu** | **In Progress (Core Ready)** | Auto-detected in `install.sh` (`dnf` / `apt`) + unified `apply.py` *(native `ControlCenter` package manager mapping coming soon)* |
+| **Fedora / Debian / Ubuntu** | **Supported** | Auto-detected in `install.sh` (`dnf` / `apt` + COPR/Cargo) + cross-distro `os_pkg.py` inside `ControlCenter` |
 | **Fish (`Tide`)** | **Full Palette Sync** | Lean prompt style + 24-bit `LS_COLORS` |
 | **Zsh (`Oh My Zsh` + `Powerlevel10k`)** | **Full Palette Sync** | Auto-generated `rice-env.sh` + Lean P10k theme |
 | **Bash / Brush** | **Supported** | Automatic `LS_COLORS` & environment integration |
@@ -85,12 +85,11 @@ cd ~/dotfiles
 * [xdg-desktop-portal-termfilechooser](https://github.com/GermainZ/xdg-desktop-portal-termfilechooser.git) — Native file dialogs via Elio
 * [asciieye](https://github.com/excepterr/asciieye.git) — Live ASCII shader wallpaper
 * [system24](https://github.com/refact0r/system24.git) — TUI theme for Vesktop / Vencord with palette sync
-
 * [linecast](https://github.com/ashuttl/linecast.git) — Interactive terminal weather, radar, moon & sky viewer
 * [SkyCast](https://github.com/prosto-chuvak/SkyCast.git) — Fastfetch-style ASCII weather card for Waybar tooltip
 * [wlctl](https://github.com/aashish-thapa/wlctl.git) — Modern TUI Wi-Fi manager for Wayland
 * [veet](https://github.com/swadhinbiswas/veet.git) — Smart package & residual config uninstaller
-* [kew](https://codeberg.org) — Minimalist terminal music player
+* [kew](https://github.com/ravachol/kew.git) — Minimalist terminal music player
 * [usbtree](https://github.com/gnomeria/usbtree.git) — USB bus topology & power inspector
 * [tuistore](https://github.com/Gheat1/tuistore.git) — Curated store of 800+ TUI applications
 

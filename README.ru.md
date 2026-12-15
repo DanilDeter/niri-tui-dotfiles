@@ -29,7 +29,7 @@
 | Компонент | Уровень поддержки | Подробности |
 | :--- | :--- | :--- |
 | **Arch Linux** *(EndeavourOS, CachyOS)* | **Полная (из коробки)** | Автоустановка через `pacman` + AUR (`yay` / `paru`) |
-| **Fedora / Debian / Ubuntu** | **В разработке (Ядро готово)** | Автоопределение в `install.sh` (`dnf` / `apt`) + единый `apply.py` *(адаптация пакетного менеджера внутри `ControlCenter` — в планах)* |
+| **Fedora / Debian / Ubuntu** | **Поддерживается** | Автоустановка в `install.sh` (`dnf` / `apt` + COPR/Cargo) + кросс-дистрибутивный слой `os_pkg.py` в `ControlCenter` |
 | **Fish (`Tide`)** | **Полная синхронизация** | Стиль промпта Lean + 24-битный `LS_COLORS` |
 | **Zsh (`Oh My Zsh` + `Powerlevel10k`)** | **Полная синхронизация** | Автогенерация `rice-env.sh` + Lean-тема P10k |
 | **Bash / Brush** | **Поддерживается** | Автоматический `LS_COLORS` и переменные окружения |
@@ -84,12 +84,11 @@ cd ~/dotfiles
 * [xdg-desktop-portal-termfilechooser](https://github.com/GermainZ/xdg-desktop-portal-termfilechooser.git) — системные диалоги выбора файлов через Elio
 * [asciieye](https://github.com/excepterr/asciieye.git) — Живые ASCII обои
 * [system24](https://github.com/refact0r/system24.git) — TUI-тема для Vesktop / Vencord с автосинхронизацией палитры
-
 * [linecast](https://github.com/ashuttl/linecast.git) — интерактивный прогноз погоды, радар, луна и звёздное небо в терминале
 * [SkyCast](https://github.com/prosto-chuvak/SkyCast.git) — карточка погоды в стиле fastfetch для всплывающей подсказки Waybar
 * [wlctl](https://github.com/aashish-thapa/wlctl.git) — современный TUI-менеджер Wi-Fi для Wayland
 * [veet](https://github.com/swadhinbiswas/veet.git) — умный деинсталлятор программ и остаточных конфигов
-* [kew](https://codeberg.org) — минималистичный терминальный аудиоплеер
+* [kew](https://github.com/ravachol/kew.git) — минималистичный терминальный аудиоплеер
 * [usbtree](https://github.com/gnomeria/usbtree.git) — инспектор дерева и нагрузки шины USB
 * [tuistore](https://github.com/Gheat1/tuistore.git) — каталог из 800+ TUI-приложений
 
