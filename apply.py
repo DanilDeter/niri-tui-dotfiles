@@ -591,7 +591,7 @@ if not s.get("animations", True):
 wp_mode = s.get("wallpaper_mode", "asciieye" if s.get("wallpaper_enabled", True) else "none")
 wp_path = s.get("wallpaper_path", "")
 if wp_mode == "asciieye":
-    out_lines.append(f'spawn-at-startup "env" "LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so" "python" "{HOME}/.config/quickshell/asciieye_bg.py"')
+    out_lines.append(f'spawn-at-startup "env" "LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so" "python" "{DOTS}/extras/asciieye/asciieye_bg.py"')
 elif wp_mode == "image" and wp_path:
     out_lines.append('spawn-at-startup "swww-daemon"')
     out_lines.append(f'spawn-at-startup "swww" "img" "{wp_path}" "--transition-type" "none"')
@@ -827,6 +827,14 @@ if os.path.isfile("/usr/bin/fish"):
         f"set -U tide_character_color {fg_b}",
         f"set -U tide_character_color_failure {dng}",
         f"set -U tide_os_color {fg_b}",
+        f"set -U tide_os_bg_color normal",
+        f"set -U tide_term_color {fg_b}",
+        f"set -U tide_term_bg_color {bg_h}",
+        f"set -U tide_status_color {fg_n}",
+        f"set -U tide_status_bg_color normal",
+        f"set -U tide_time_color {fg_d}",
+        f"set -U tide_time_bg_color normal",
+        "set -U tide_time_format '%d.%m.%y %H:%M:%S'",
     ]
     subprocess.run(["fish", "-c", "; ".join(fish_cmds)], stderr=subprocess.DEVNULL)
 
