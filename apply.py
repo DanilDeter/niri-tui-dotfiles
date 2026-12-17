@@ -833,7 +833,7 @@ if os.path.isfile("/usr/bin/fish"):
         f"set -U tide_status_color {fg_n}",
         f"set -U tide_status_bg_color normal",
         f"set -U tide_status_color_failure {dng}",
-        f"set -U tide_status_bg_color_failure {dng_bg}",
+        f"set -U tide_status_bg_color_failure normal",
         f"set -U tide_cmd_duration_color {fg_d}",
         f"set -U tide_cmd_duration_bg_color normal",
         f"set -U tide_time_color {fg_d}",
