@@ -1,15 +1,19 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
+set -e
+
 multiple="$1"
 directory="$2"
 save="$3"
 path="$4"
 out="$5"
-cmd="elio"
-if [ "$save" = "1" ]; then
-    set -- --chooser-file="$out" "$path"
-elif [ "$directory" = "1" ]; then
-    set -- --chooser-file="$out" --cwd-file="$out" "$path"
-else
-    set -- --chooser-file="$out" "$path"
+
+# Если программа (например Steam) передала пустой путь — открываем домашнюю папку
+if [ -z "$path" ] || [ ! -e "$path" ]; then
+    path="$HOME"
 fi
-kitty --class tui-popup -e "$cmd" "$@"
+
+if [ "$save" = "1" ]; then
+    kitty --class tui-wide -e elio --chooser-file "$out" --save-as "$path"
+else
+    kitty --class tui-wide -e elio --chooser-file "$out" "$path"
+fi
