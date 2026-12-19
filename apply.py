@@ -713,11 +713,13 @@ if os.path.isdir(tf_src):
   --tf-border: {p['fg']} !important;
 }}
 """
+        web_canvas = '\n@-moz-document url-prefix("http://"), url-prefix("https://") { html { background-color: #ffffff; } }\n'
         for css_name in ("userChrome.css", "userContent.css"):
             target_css = f"{ff_chrome}/{css_name}"
             if os.path.isfile(target_css):
                 cur = open(target_css, encoding="utf-8").read()
-                open(target_css, "w", encoding="utf-8").write(cur + tf_vars)
+                extra = web_canvas if css_name == "userContent.css" else ""
+                open(target_css, "w", encoding="utf-8").write(cur + tf_vars + extra)
 
 # 16. Генерация цветовой схемы для Vim / Neovim
 vim_colors = f"""hi clear
