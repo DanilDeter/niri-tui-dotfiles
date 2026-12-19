@@ -59,7 +59,7 @@
     "format-ethernet": "ETH",
     "format-disconnected": "NET —",
     "tooltip-format": "{ifname}: {essid} ({ipaddr})\n↑ {bandwidthUpBytes}  ↓ {bandwidthDownBytes}",
-    "on-click": "kitty --class tui-popup -e env NEWT_COLORS='root=green,black;window=green,black;border=black,black;shadow=black,black;title=green,black;button=green,black;actbutton=black,green;listbox=green,black;actlistbox=black,green;actsellistbox=black,green;textbox=green,black;acttextbox=green,black;entry=green,black;label=green,black;checkbox=green,black;actcheckbox=black,green' wlctl-connect"
+    "on-click": "kitty --class tui-popup -e env NEWT_COLORS='root=green,black;window=green,black;border=black,black;shadow=black,black;title=green,black;button=green,black;actbutton=black,green;listbox=green,black;actlistbox=black,green;actsellistbox=black,green;textbox=green,black;acttextbox=green,black;entry=green,black;label=green,black;checkbox=green,black;actcheckbox=black,green' sh -c 'if ls /sys/class/net/*/wireless >/dev/null 2>&1 && command -v wlctl >/dev/null 2>&1; then exec wlctl; else exec nmtui; fi'"
   },
   "cpu": {
     "format": "CPU {usage}%",
