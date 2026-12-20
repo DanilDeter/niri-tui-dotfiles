@@ -163,7 +163,7 @@ STATIC_ITEMS = {
         ("autolock", "Автоблокировка экрана"),
         ("power_prof", "Профиль питания"),
         ("city", "Город погоды"),
-            *([("qalc_rates", "Курсы валют (qalc)")] if find_bin("qalc") else []),
+            *([("qalc_rates", "Курсы валют (qalc)")] if shutil.which("qalc") else []),
         ("lang", "Язык интерфейса (RU / EN)"),
         ("tui_dash", "Монитор ресурсов (sysdash)"),
         ("git_backup", "Бэкап в Git (dotfiles)"),
