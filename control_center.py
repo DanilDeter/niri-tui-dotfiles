@@ -1019,6 +1019,8 @@ class ControlCenter(App):
             )
             await proc.wait()
             if app_key == "qalc" and find_bin("qalc"):
+                os.makedirs(os.path.expanduser("~/.local/bin"), exist_ok=True)
+                os.system(f'ln -sf "{DOTS}/scripts/update-qalc-rates.py" "$HOME/.local/bin/update-qalc-rates.py"')
                 rules.setdefault("app_id__qalc_popup_", {"match": 'app-id="qalc-popup"', "floating": True, "width": "480", "height": "320"})
                 binds.setdefault("Mod+Shift+C", 'spawn "kitty" "--class" "qalc-popup" "-e" "qalc"')
                 self.write_and_apply("Installed qalc with Mod+Shift+C and 480x320 popup rule!")
@@ -1036,6 +1038,7 @@ class ControlCenter(App):
             )
             await proc.wait()
             if app_key == "qalc" and not find_bin("qalc"):
+                os.system('rm -f "$HOME/.local/bin/update-qalc-rates.py"')
                 rules.pop("app_id__qalc_popup_", None)
                 binds.pop("Mod+Shift+C", None)
                 self.write_and_apply("Removed qalc and its Mod+Shift+C / qalc-popup settings!")
