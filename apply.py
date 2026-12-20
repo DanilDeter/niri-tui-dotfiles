@@ -668,7 +668,9 @@ for r_id, rdata in niri_sec.get("rules", {}).items():
         else:
             rblk.append(f"    default-window-height {{ fixed {h_val}; }}")
     if rdata.get("opacity"):
-        rblk.append(f'    opacity {rdata["opacity"]}')
+        op_v = str(rdata["opacity"]).strip()
+        if "." not in op_v: op_v += ".0"
+        rblk.append(f"    opacity {op_v}")
     rblk.append("}")
     out_lines.append("\n".join(rblk))
 
