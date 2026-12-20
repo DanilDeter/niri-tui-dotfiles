@@ -11,16 +11,14 @@ danger_bg = "#2a0f0f"
 newt      = "green"
 
 [system]
+lang              = "ru"
 font              = "Terminess Nerd Font"
 city              = "Yekaterinburg"
-opacity           = "ed"
+qalc_rates        = "cbr"
+opacity           = "ee"
 calinator_theme   = "match-omarchy"
 animations        = true
 idle_sec          = 300
 wallpaper_mode    = "asciieye"
 wallpaper_path    = ""
-wallpaper_logo    = "/home/danil/dotfiles/extras/asciieye/logos/arch.png"
-
-[niri.layout]
-gaps = 8
-ring_width = 2
+wallpaper_logo    = ""

@@ -163,7 +163,7 @@ STATIC_ITEMS = {
         ("autolock", "Автоблокировка экрана"),
         ("power_prof", "Профиль питания"),
         ("city", "Город погоды"),
-            ("qalc_rates", "Курсы валют (qalc)"),
+            *([("qalc_rates", "Курсы валют (qalc)")] if find_bin("qalc") else []),
         ("lang", "Язык интерфейса (RU / EN)"),
         ("tui_dash", "Монитор ресурсов (sysdash)"),
         ("git_backup", "Бэкап в Git (dotfiles)"),
@@ -959,7 +959,19 @@ class ControlCenter(App):
         async def _worker():
             proc = await asyncio.create_subprocess_exec("kitty", "--class", "tui-popup", "-e", "bash", "-c", cmd)
             await proc.wait()
-            await self.render_inspector(self.cur_item)
+            n_sec = self.cfg.setdefault("niri", {})
+            r_sec = n_sec.setdefault("rules", {})
+            b_sec = n_sec.setdefault("binds", {})
+            if find_bin("qalc") and "qalc" in cmd:
+                r_sec.setdefault("app_id__qalc_popup_", {"match": 'app-id="qalc-popup"', "floating": True, "width": "480", "height": "320"})
+                b_sec.setdefault("Mod+Shift+C", 'spawn "kitty" "--class" "qalc-popup" "-e" "qalc"')
+                self.write_and_apply("qalc установлен вместе с биндом Mod+Shift+C и правилом окна!")
+            elif not find_bin("qalc") and ("qalc" in cmd or "libqalculate" in cmd):
+                r_sec.pop("app_id__qalc_popup_", None)
+                b_sec.pop("Mod+Shift+C", None)
+                self.write_and_apply("qalc и его настройки (Mod+Shift+C, qalc-popup) удалены!")
+            else:
+                await self.render_inspector(self.cur_item)
         self.run_worker(_worker(), exclusive=True)
 
     async def on_button_pressed(self, ev: Button.Pressed) -> None:

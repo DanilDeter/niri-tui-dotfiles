@@ -9,7 +9,7 @@ icons=1
 max-icon-size=36
 default-timeout=5000
 
-background-color=#0a0f0aed
+background-color=#0a0f0aee
 text-color=#7fdf7f
 border-color=#2d5f2d
 progress-color=over #1f4d1f
@@ -26,7 +26,7 @@ border-color=#2d5f2d
 text-color=#7fdf7f
 
 [urgency=critical]
-background-color=#2a0f0fed
+background-color=#2a0f0fee
 border-color=#ff4d4d
 text-color=#ff4d4d
 default-timeout=0

@@ -16,6 +16,8 @@ spawn-at-startup "waybar"
 spawn-at-startup "mako"
 spawn-at-startup "udiskie" "-s"
 
+spawn-at-startup "~/.local/bin/update-qalc-rates.py"
+
 // --- 02. INPUT & GESTURES ---
 
 input {
