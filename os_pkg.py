@@ -46,6 +46,11 @@ def _smart_git_cmd(repo_path: str, bin_name: str) -> str:
     )
 
 PKG_DB = {
+    "qalc": {
+        "arch": ("sudo pacman -S --needed libqalculate", "sudo pacman -Rns --noconfirm libqalculate"),
+        "fedora": ("sudo dnf install -y libqalculate", "sudo dnf remove -y libqalculate"),
+        "debian": ("sudo apt-get update && sudo apt-get install -y qalc", "sudo apt-get remove -y qalc"),
+    },
     "ttf-terminess-nerd": {
         "arch": ("sudo pacman -S --needed ttf-terminess-nerd", "sudo pacman -Rns --noconfirm ttf-terminess-nerd"),
         "fedora": (_nf_archive_cmd("Terminus"), 'rm -rf "$HOME/.local/share/fonts/Terminus" && fc-cache -fv'),

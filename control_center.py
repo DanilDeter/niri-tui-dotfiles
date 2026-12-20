@@ -98,6 +98,7 @@ EN_MAP = {
     "Погода и карты (linecast)": "Weather & Radar (linecast)",
     "Погода в tooltip (SkyCast)": "Tooltip Weather (SkyCast)",
     "TUI-календарь (calinator)": "TUI Calendar (calinator)",
+    "Калькулятор и валюты (qalc)": "Calculator & Currency (qalc)",
     "Деинсталлятор (veet)": "App Uninstaller (veet)",
     "Аудиоплеер (kew)": "Music Player (kew)",
     "Инспектор USB (usbtree)": "USB Inspector (usbtree)",
@@ -151,6 +152,7 @@ STATIC_ITEMS = {
         ("app_linecast", "Погода и карты (linecast)"),
         ("app_skycast", "Погода в tooltip (SkyCast)"),
         ("app_calinator", "TUI-календарь (calinator)"),
+            ("app_qalc", "Калькулятор и валюты (qalc)"),
         ("app_veet", "Деинсталлятор (veet)"),
         ("app_kew", "Аудиоплеер (kew)"),
         ("app_usbtree", "Инспектор USB (usbtree)"),
@@ -568,6 +570,7 @@ class ControlCenter(App):
             apps_meta = {
                 "linecast": ("linecast", "(Theme Sync) Interactive weather, radar, moon & sky (on WTHR click)"),
                 "skycast": ("SkyCast", "(Theme Sync) Fastfetch-style weather card (on WTHR hover)"),
+                "qalc": ("qalc", "(Theme Sync) CLI/TUI scientific calculator & currency converter (Mod+Shift+C)"),
                 "calinator": ("calinator", "(Theme Sync) Minimalist TUI calendar (middle-click clock)"),
                 "veet": ("veet", "(Fixed RGB) Smart package & residual config uninstaller"),
                 "kew": ("kew", "(Theme Sync) Minimalist terminal music player"),
@@ -984,6 +987,7 @@ class ControlCenter(App):
             run_map = {
                 "linecast": "linecast weather",
                 "skycast": f"SkyCast {sc_arg}; echo ''; read -n 1 -s -r -p 'Press any key...'",
+                "qalc": "qalc",
                 "calinator": "calinator",
                 "veet": "veet",
                 "kew": "kew",
