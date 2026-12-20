@@ -661,6 +661,12 @@ for r_id, rdata in niri_sec.get("rules", {}).items():
             rblk.append(f"    default-column-width {{ proportion {w_val}; }}")
         else:
             rblk.append(f"    default-column-width {{ fixed {w_val}; }}")
+    if rdata.get("height"):
+        h_val = str(rdata["height"])
+        if "." in h_val:
+            rblk.append(f"    default-window-height {{ proportion {h_val}; }}")
+        else:
+            rblk.append(f"    default-window-height {{ fixed {h_val}; }}")
     if rdata.get("opacity"):
         rblk.append(f'    opacity {rdata["opacity"]}')
     rblk.append("}")

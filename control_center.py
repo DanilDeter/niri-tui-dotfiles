@@ -858,6 +858,8 @@ class ControlCenter(App):
             box.mount(Input(value=rmatch, placeholder='app-id="firefox"', id="inp_rmatch"))
             box.mount(Static("Ширина (доля 0.5 или пиксели 900):"))
             box.mount(Input(value="", placeholder="Оставьте пустым или 0.8 / 900", id="inp_rwidth"))
+            box.mount(Static("Высота (доля 0.6 или пиксели 500):"))
+            box.mount(Input(value="", placeholder="Оставьте пустым или 0.6 / 500", id="inp_rheight"))
             box.mount(Static("Прозрачность окна (0.1–1.0):"))
             box.mount(Input(value="", placeholder="Например: 0.92", id="inp_rop"))
             box.mount(Button("Сохранить как Плавающее (Floating)", id="act_rsave_float"))
@@ -1253,6 +1255,7 @@ class ControlCenter(App):
         elif bid.startswith("act_rsave_"):
             rmatch = self.query_one("#inp_rmatch", Input).value.strip()
             rwidth = self.query_one("#inp_rwidth", Input).value.strip()
+            rheight = self.query_one("#inp_rheight", Input).value.strip()
             rop = self.query_one("#inp_rop", Input).value.strip()
             if rmatch:
                 rid = re.sub(r'[^a-zA-Z0-9]', '_', rmatch)
@@ -1261,6 +1264,7 @@ class ControlCenter(App):
                 elif bid.endswith("tile"): rdata["floating"] = False
                 elif bid.endswith("max"): rdata["maximized"] = True
                 if rwidth: rdata["width"] = rwidth
+                if rheight: rdata["height"] = rheight
                 if rop: rdata["opacity"] = rop
                 rules[rid] = rdata
                 self.write_and_apply(f"Правило для {rmatch} сохранено!")
