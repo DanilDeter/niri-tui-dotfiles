@@ -89,6 +89,7 @@ EN_MAP = {
     "Автоблокировка экрана": "Auto-Lock Idle Timer",
     "Профиль питания": "Power Profile",
     "Город погоды": "Weather Location",
+    "Курсы валют (qalc)": "Calculator Rates (qalc)",
     "Язык интерфейса (RU / EN)": "Interface Language (RU / EN)",
     "Монитор ресурсов (sysdash)": "Resource Monitor (sysdash)",
     "Бэкап в Git (dotfiles)": "Git Backup (dotfiles)",
@@ -160,6 +161,7 @@ STATIC_ITEMS = {
         ("autolock", "Автоблокировка экрана"),
         ("power_prof", "Профиль питания"),
         ("city", "Город погоды"),
+            ("qalc_rates", "Курсы валют (qalc)"),
         ("lang", "Язык интерфейса (RU / EN)"),
         ("tui_dash", "Монитор ресурсов (sysdash)"),
         ("git_backup", "Бэкап в Git (dotfiles)"),
@@ -839,6 +841,11 @@ class ControlCenter(App):
             else:
                 box.mount(Static("Пакет power-profiles-daemon не установлен:"))
                 box.mount(Button("[ Установить power-profiles-daemon ]", id="act_inst_pwr"))
+        elif item_id == "qalc_rates":
+            cur_qr = s.get("qalc_rates", "ecb")
+            box.mount(Static(self.loc(f"Exchange rates source (current: {cur_qr}): / Источник курсов валют (сейчас: {cur_qr}):")))
+            box.mount(Button(self.loc("ECB (Standard qalc -e) / ЕЦБ (Стандартный qalc -e)"), id="act_qrates_ecb"))
+            box.mount(Button(self.loc("CBR (Central Bank of Russia) / ЦБ РФ (cbr.ru XML)"), id="act_qrates_cbr"))
         elif item_id == "city":
             box.mount(Static("Город для виджета погоды:"))
             box.mount(Input(value=s.get("city", "Yekaterinburg"), id="inp_val"))
@@ -897,6 +904,7 @@ class ControlCenter(App):
             f'lang              = "{s.get("lang", "auto")}"',
             f'font              = "{s.get("font", "JetBrainsMono Nerd Font")}"',
             f'city              = "{s.get("city", "Yekaterinburg")}"',
+            f'qalc_rates        = "{s.get("qalc_rates", "ecb")}"',
             f'opacity           = "{s.get("opacity", "ee")}"',
             f'calinator_theme   = "{s.get("calinator_theme", "match-omarchy")}"',
             f'animations        = {"true" if s.get("animations", True) else "false"}',
@@ -1248,6 +1256,12 @@ class ControlCenter(App):
             subprocess.run(["powerprofilesctl", "set", mode], stderr=subprocess.DEVNULL)
             await self.render_inspector(self.cur_item)
             self.query_one("#st_msg", Static).update(f"[OK] Профиль питания: {mode}")
+        elif bid.startswith("act_qrates_"):
+            val = bid.split("_")[-1]
+            self.cfg["system"]["qalc_rates"] = val
+            if val == "cbr":
+                subprocess.Popen(["python3", f"{DOTS}/scripts/update-qalc-rates.py"])
+            self.write_and_apply(self.loc(f"Rates source: {val.upper()} / Источник курсов: {val.upper()}"))
         elif bid == "act_save_city":
             city = self.query_one("#inp_val", Input).value.strip()
             if city:
