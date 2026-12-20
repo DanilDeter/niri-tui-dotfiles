@@ -1010,59 +1010,38 @@ class ControlCenter(App):
             subprocess.Popen(["kitty", "--class", w_cls, "-e", "bash", "-c", f"export PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; {run_map[app_key]}"])
         elif bid.startswith("act_appinst_"):
             app_key = bid[12:]
-            gh = "https://github.com"
-            smart_git = (
-                'rm -rf /tmp/tui_bld && git clone --depth 1 "$REPO" /tmp/tui_bld && cd /tmp/tui_bld && '
-                'mkdir -p "$HOME/.local/bin" && '
-                'if [ -f Cargo.toml ]; then cargo install --path .; '
-                'elif [ -f go.mod ]; then if [ -d ./cmd/vps-manager ]; then go build -o "$HOME/.local/bin/$BIN" ./cmd/vps-manager; else GOBIN="$HOME/.local/bin" go install ./...; fi; '
-                'elif [ -f pyproject.toml ] || [ -f setup.py ]; then pip install --user --break-system-packages .; '
-                'elif [ -f Makefile ]; then make && sudo make install; '
-                'elif [ -f "$BIN" ]; then install -m 755 "$BIN" "$HOME/.local/bin/$BIN"; '
-                'elif [ -f "$BIN.sh" ]; then install -m 755 "$BIN.sh" "$HOME/.local/bin/$BIN"; '
-                'elif [ -f "$BIN.py" ]; then install -m 755 "$BIN.py" "$HOME/.local/bin/$BIN"; '
-                'else ls -la && echo "Unknown build system"; fi; '
-                'cd "$HOME" && rm -rf /tmp/tui_bld'
-            )
-            inst_map = {
-                "linecast": ("linecast", f"pip install --user --break-system-packages git+{gh}/ashuttl/linecast.git"),
-                "skycast": ("SkyCast", f"cargo install --git {gh}/prosto-chuvak/SkyCast.git"),
-                "calinator": ("calinator", "(Theme Sync) yay -S --needed calinator"),
-                "veet": ("veet", f'REPO="{gh}/swadhinbiswas/veet.git" BIN="veet"; {smart_git}'),
-                "kew": ("kew", "(Theme Sync) yay -S --needed kew"),
-                "usbtree": ("usbtree", f"yay -S --needed usbtree-bin || cargo install --git {gh}/gnomeria/usbtree.git"),
-                "tuistore": ("tuistore", f'REPO="{gh}/Gheat1/tuistore.git" BIN="tuistore"; {smart_git}'),
-            }
-            bin_name, cmd_str = inst_map[app_key]
+            bin_name = "SkyCast" if app_key == "skycast" else app_key
+            cmd_str = pkg_install_cmd(app_key)
             self.query_one("#st_msg", Static).update(f"Installing {bin_name}...")
             proc = await asyncio.create_subprocess_exec(
                 "kitty", "--class", "tui-popup", "-e", "bash", "-c",
                 f'export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"; {cmd_str}; echo ""; read -n 1 -s -r -p "Press any key..."'
             )
             await proc.wait()
-            await self.render_inspector(f"app_{app_key}")
-            if find_bin(bin_name):
-                self.query_one("#st_msg", Static).update(f"[OK] Installed {bin_name}")
+            if app_key == "qalc" and find_bin("qalc"):
+                rules.setdefault("app_id__qalc_popup_", {"match": 'app-id="qalc-popup"', "floating": True, "width": "480", "height": "320"})
+                binds.setdefault("Mod+Shift+C", 'spawn "kitty" "--class" "qalc-popup" "-e" "qalc"')
+                self.write_and_apply("Installed qalc with Mod+Shift+C and 480x320 popup rule!")
             else:
-                self.query_one("#st_msg", Static).update(f"[ERR] Failed to install {bin_name}")
+                await self.render_inspector(f"app_{app_key}")
+                if find_bin(bin_name):
+                    self.query_one("#st_msg", Static).update(f"[OK] Installed {bin_name}")
+                else:
+                    self.query_one("#st_msg", Static).update(f"[ERR] Failed to install {bin_name}")
         elif bid.startswith("act_apprm_"):
             app_key = bid[10:]
-            rm_map = {
-                "linecast": "pip uninstall -y --break-system-packages linecast",
-                "skycast": "cargo uninstall SkyCast",
-                "calinator": "sudo pacman -Rns --noconfirm calinator",
-                "veet": "cargo uninstall veet",
-                "kew": "sudo pacman -Rns --noconfirm kew",
-                "usbtree": "sudo pacman -Rns --noconfirm usbtree-bin 2>/dev/null || cargo uninstall usbtree",
-                "tuistore": "cargo uninstall tuistore",
-            }
             proc = await asyncio.create_subprocess_exec(
                 "kitty", "--class", "tui-popup", "-e", "bash", "-c",
                 f"export PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"; {pkg_remove_cmd(app_key)}; echo 'Removed!'; read -n 1 -s -r -p 'Press any key...'"
             )
             await proc.wait()
-            await self.render_inspector(f"app_{app_key}")
-            self.query_one("#st_msg", Static).update(f"[OK] Removed {app_key}")
+            if app_key == "qalc" and not find_bin("qalc"):
+                rules.pop("app_id__qalc_popup_", None)
+                binds.pop("Mod+Shift+C", None)
+                self.write_and_apply("Removed qalc and its Mod+Shift+C / qalc-popup settings!")
+            else:
+                await self.render_inspector(f"app_{app_key}")
+                self.query_one("#st_msg", Static).update(f"[OK] Removed {app_key}")
         elif bid.startswith("act_setfont_"):
             pkg = bid[12:]
             fmap = {
