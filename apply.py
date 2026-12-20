@@ -677,7 +677,7 @@ binds_data = niri_sec.get("binds", {})
 if binds_data:
     bblk = ["binds {"]
     for b_key, b_cmd in binds_data.items():
-        bblk.append(f'    {b_key} {{ {b_cmd}; }}')
+        bblk.append(f'    {b_key} {{ {b_cmd.rstrip(";")}; }}')
     bblk.append("}")
     out_lines.append("\n".join(bblk))
 

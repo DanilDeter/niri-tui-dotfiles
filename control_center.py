@@ -924,7 +924,7 @@ class ControlCenter(App):
                 if isinstance(v, bool):
                     lines.append(f'{k} = {"true" if v else "false"}')
                 else:
-                    lines.append(f'{k} = "{v}"')
+                    lines.append(f"{k} = '{v}'")
         if binds:
             lines.append("\n[niri.binds]")
             for bk, ba in binds.items():
@@ -935,6 +935,10 @@ class ControlCenter(App):
         if "Тема" in msg or "Цвет" in msg or "Прозрачность" in msg:
             os.execv(sys.executable, [sys.executable] + sys.argv)
         async def _refresh_ui():
+            if self.cur_cat in ("rules", "keybinds"):
+                c_save = self.cur_cat
+                self.cur_cat = ""
+                await self.populate_items(c_save)
             await self.render_inspector(self.cur_item)
             if msg:
                 self.query_one("#st_msg", Static).update(f"[OK] {msg}")
@@ -1258,6 +1262,8 @@ class ControlCenter(App):
             rheight = self.query_one("#inp_rheight", Input).value.strip()
             rop = self.query_one("#inp_rop", Input).value.strip()
             if rmatch:
+                if "=" not in rmatch:
+                    rmatch = f'app-id="{rmatch}"'
                 rid = re.sub(r'[^a-zA-Z0-9]', '_', rmatch)
                 rdata = {"match": rmatch}
                 if bid.endswith("float"): rdata["floating"] = True
