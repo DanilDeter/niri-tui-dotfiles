@@ -703,7 +703,7 @@ if os.path.isfile(k_theme):
 import glob as _glob, shutil as _shutil
 tf_src = f"{DOTS}/extras/textfox/chrome"
 if os.path.isdir(tf_src):
-    for _prof in (_glob.glob(f"{HOME}/.config/mozilla/firefox/*.default*") + _glob.glob(f"{HOME}/.mozilla/firefox/*.default*")):
+    for _prof in (_glob.glob(f"{HOME}/.config/mozilla/firefox/*.Profile*") + _glob.glob(f"{HOME}/.config/mozilla/firefox/*.default*") + _glob.glob(f"{HOME}/.mozilla/firefox/*.default*")):
         ff_chrome = f"{_prof}/chrome"
         _shutil.copytree(tf_src, ff_chrome, dirs_exist_ok=True)
         tf_vars = f"""
