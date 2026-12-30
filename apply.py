@@ -483,7 +483,6 @@ subprocess.run(["pkill", "-9", "-f", "[a]sciieye_bg.py"], stderr=subprocess.DEVN
 if s.get("wallpaper_mode", "asciieye") == "asciieye" and os.path.isfile(eye_script):
     subprocess.Popen([
         "niri", "msg", "action", "spawn", "--",
-        "env", "LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so", "python", eye_script
     ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 # 12. Генерируем тему для системных окон GTK3 и GTK4 / Libadwaita (портал демки экрана, выбор файлов)
@@ -758,14 +757,14 @@ open(f"{DOTS}/config/vim/colors/rice.vim", "w", encoding="utf-8").write(vim_colo
 # 17. Синхронизация цветов экрана входа Ly (/etc/ly/config.ini)
 if os.path.isfile("/etc/ly/config.ini"):
     newt_c = p.get("newt", "green")
-    tb_fg = {"green": "0x00000002", "yellow": "0x00000003", "cyan": "0x00000006", "white": "0x00000007"}.get(newt_c, "0x00000002")
+    tb_fg = {"green": "0x00000003", "yellow": "0x00000004", "cyan": "0x00000007", "white": "0x00000008"}.get(newt_c, "0x00000003")
     ly_txt = open("/etc/ly/config.ini", encoding="utf-8").read()
     repls = {
         "full_color": "false",
-        "bg": "0x00000000",
+        "bg": "0x00000001",
         "fg": tb_fg,
         "border_fg": tb_fg,
-        "error_fg": "0x00000001",
+        "error_fg": "0x00000002",
     }
     for k, v in repls.items():
         ly_txt = re.sub(rf'(?m)^#?\s*{k}\s*=.*$', f'{k} = {v}', ly_txt)
@@ -854,8 +853,6 @@ if os.path.isfile("/usr/bin/fish"):
     subprocess.run(["fish", "-c", "; ".join(fish_cmds)], stderr=subprocess.DEVNULL)
 
     env = os.environ.copy()
-    env["LD_PRELOAD"] = "/usr/lib/libgtk4-layer-shell.so"
-    subprocess.Popen(["python3", eye_py], env=env, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 # 22. Генерация палитры для lsd (colors.yaml + 24-bit LS_COLORS)
 os.makedirs(f"{DOTS}/config/lsd", exist_ok=True)
 def _ansi_fg(h, bold=False, ul=False):
