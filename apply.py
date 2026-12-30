@@ -479,8 +479,8 @@ if os.path.isfile(eye_json):
     with open(eye_json, "w", encoding="utf-8") as f:
         json.dump(edata, f, indent=2)
 
-subprocess.run(["pkill", "-f", "asciieye_bg.py"], stderr=subprocess.DEVNULL)
-if s.get("wallpaper_enabled", True) and os.path.isfile(eye_script):
+subprocess.run(["pkill", "-9", "-f", "[a]sciieye_bg.py"], stderr=subprocess.DEVNULL)
+if s.get("wallpaper_mode", "asciieye") == "asciieye" and os.path.isfile(eye_script):
     subprocess.Popen([
         "niri", "msg", "action", "spawn", "--",
         "env", "LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so", "python", eye_script
@@ -853,10 +853,6 @@ if os.path.isfile("/usr/bin/fish"):
     ]
     subprocess.run(["fish", "-c", "; ".join(fish_cmds)], stderr=subprocess.DEVNULL)
 
-# 21. Перезапуск asciieye при обновлении палитры
-eye_py = f"{DOTS}/extras/asciieye/asciieye_bg.py"
-if s.get("wallpaper_mode") == "asciieye" and os.path.isfile(eye_py):
-    subprocess.run(["pkill", "-9", "-f", "[a]sciieye_bg.py"], stderr=subprocess.DEVNULL)
     env = os.environ.copy()
     env["LD_PRELOAD"] = "/usr/lib/libgtk4-layer-shell.so"
     subprocess.Popen(["python3", eye_py], env=env, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
