@@ -757,14 +757,15 @@ open(f"{DOTS}/config/vim/colors/rice.vim", "w", encoding="utf-8").write(vim_colo
 
 # 17. Синхронизация цветов экрана входа Ly (/etc/ly/config.ini)
 if os.path.isfile("/etc/ly/config.ini"):
-    def to_ly_hex(h):
-        return "0x00" + h.lstrip("#").upper()
+    newt_c = p.get("newt", "green")
+    tb_fg = {"green": "0x00000002", "yellow": "0x00000003", "cyan": "0x00000006", "white": "0x00000007"}.get(newt_c, "0x00000002")
     ly_txt = open("/etc/ly/config.ini", encoding="utf-8").read()
     repls = {
-        "bg": to_ly_hex(p["bg"]),
-        "fg": to_ly_hex(p["fg"]),
-        "border_fg": to_ly_hex(p["border"]),
-        "err_fg": to_ly_hex(p["danger"]),
+        "full_color": "false",
+        "bg": "0x00000000",
+        "fg": tb_fg,
+        "border_fg": tb_fg,
+        "error_fg": "0x00000001",
     }
     for k, v in repls.items():
         ly_txt = re.sub(rf'(?m)^#?\s*{k}\s*=.*$', f'{k} = {v}', ly_txt)

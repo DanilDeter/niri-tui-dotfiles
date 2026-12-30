@@ -6,9 +6,9 @@ A minimalist, keyboard-driven TUI rice for **Linux** (**Arch**, **Fedora**, **De
 
 ## Screenshots
 
-| Desktop & Live ASCII Wallpaper | ControlCenter & Waybar Builder |
+| Desktop & Live ASCII Wallpaper |       ControlCenter & Waybar Builder        |
 | :---: | :---: |
-| ![Desktop](assets/main.png) | ![ControlCenter](assets/control_center.png) |
+|  ![Desktop](assets/main.png)   | ![ControlCenter](assets/control_center.png) |
 
 | Tiling Workflow (Firefox + Elio + Neovim) | Alternative Theme Preset (Amber CRT) |
 | :---: | :---: |

@@ -7,6 +7,7 @@
 // --- 01. ENVIRONMENT & AUTOSTART ---
 
 environment {
+    WLR_NO_HARDWARE_CURSORS "1"
     KITTY_ENABLE_CSD "no"
     QT_QPA_PLATFORMTHEME "qt6ct"
 }
@@ -63,9 +64,17 @@ layout {
     center-focused-column "never"
 
     preset-column-widths {
+        proportion 0.25
         proportion 0.33
         proportion 0.5
         proportion 0.67
+    }
+
+    preset-window-heights {
+        proportion 0.25
+        proportion 0.33333
+        proportion 0.5
+        proportion 1.0
     }
 
     focus-ring {

@@ -22,3 +22,12 @@ idle_sec          = 300
 wallpaper_mode    = "asciieye"
 wallpaper_path    = ""
 wallpaper_logo    = ""
+
+[niri.rules."app_id__qalc_popup_"]
+match = 'app-id="qalc-popup"'
+floating = true
+width = '480'
+height = '320'
+
+[niri.binds]
+"Mod+Shift+C" = 'spawn "kitty" "--class" "qalc-popup" "-e" "qalc"'

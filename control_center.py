@@ -112,7 +112,6 @@ CATEGORIES = [
     ("system", "4. Система"),
     ("rules", "5. Правила окон"),
     ("keybinds", "6. Горячие клавиши"),
-    ("apps", "7. Приложения и Модули"),
 ]
 
 STATIC_ITEMS = {
@@ -1216,7 +1215,7 @@ class ControlCenter(App):
             self.run_pkg_task(f"sudo pacman -Rns {pkg}; echo 'Удалено!'; read -n 1")
         elif bid == "act_wp_none":
             self.cfg["system"]["wallpaper_mode"] = "none"
-            subprocess.run(["pkill", "-f", "asciieye_bg.py"], stderr=subprocess.DEVNULL)
+            subprocess.run(["pkill", "-9", "-f", "[a]sciieye_bg.py"], stderr=subprocess.DEVNULL)
             subprocess.run(["pkill", "-x", "swww-daemon"], stderr=subprocess.DEVNULL)
             self.write_and_apply("Обои отключены")
         elif bid.startswith("act_eyelogo_"):
@@ -1237,7 +1236,7 @@ class ControlCenter(App):
             if os.path.isfile(wpath):
                 self.cfg["system"]["wallpaper_mode"] = "image"
                 self.cfg["system"]["wallpaper_path"] = wpath
-                subprocess.run(["pkill", "-f", "asciieye_bg.py"], stderr=subprocess.DEVNULL)
+                subprocess.run(["pkill", "-9", "-f", "[a]sciieye_bg.py"], stderr=subprocess.DEVNULL)
                 subprocess.Popen(["niri", "msg", "action", "spawn", "--", "bash", "-c", f"pgrep -x swww-daemon || swww-daemon & sleep 0.3 && swww img '{wpath}'"])
                 self.write_and_apply("Свои обои установлены!")
             else:

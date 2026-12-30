@@ -1,0 +1,3 @@
+function noda-embed --wraps='~/llama.cpp/build/bin/llama-server -m ~/models/Qwen3-Embedding-0.6B-Q8_0.gguf --embedding --pooling last --host 127.0.0.1 --port 8082 -ngl 0 -t 4' --wraps='~/llama.cpp/build/bin/llama-server -hf Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0 --embedding --pooling last --host 127.0.0.1 --port 8082 -ngl 0 -t 4' --description 'alias noda-embed ~/llama.cpp/build/bin/llama-server -hf Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0 --embedding --pooling last --host 127.0.0.1 --port 8082 -ngl 0 -t 4'
+    ~/llama.cpp/build/bin/llama-server -hf Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0 --embedding --pooling last --host 127.0.0.1 --port 8082 -ngl 0 -t 4 $argv
+end

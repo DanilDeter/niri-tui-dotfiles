@@ -7,7 +7,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Gdk', '4.0')
 gi.require_version('WebKit', '6.0')
 gi.require_version('Gtk4LayerShell', '1.0')
-from gi.repository import Gtk, Gdk, Gio, WebKit, Gtk4LayerShell
+from gi.repository import Gtk, Gdk, Gio, GLib, WebKit, Gtk4LayerShell
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_JSON = f"{BASE_DIR}/wlp-ng/project.json"
@@ -56,6 +56,11 @@ def create_bg_window(app, monitor, props_json):
     webview = WebKit.WebView()
     webview.connect("load-changed", on_load_changed, props_json)
     webview.load_uri(INDEX_HTML)
+    webview.connect("web-process-terminated", lambda w, r: w.load_uri(INDEX_HTML))
+    def _keep_alive():
+        webview.evaluate_javascript("window.dispatchEvent(new Event('resize'));", -1, None, None, None, None, None)
+        return True
+    GLib.timeout_add_seconds(5, _keep_alive)
     win.set_child(webview)
     win.present()
     return win
